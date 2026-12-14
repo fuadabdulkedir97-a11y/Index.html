@@ -544,7 +544,7 @@
       <div id="mainStoreCardGrid" class="item-grid"></div>
 
       <div id="deductionLogBox" class="hidden" style="margin-top:16px;">
-        <h3>Ba'ii Meeshaa — History (Hamiltan vs Afren Qallo vs Mana Jimaa)</h3>
+        <h3>Ba'ii Meeshaalee — History (Hamiltan vs Afren Qallo vs Mana Jimaa)</h3>
         <table>
           <thead><tr><th>Yeroo</th><th>Mana</th><th>Meeshaa</th><th>Hamma Ba'e</th></tr></thead>
           <tbody id="deductionLogBody"></tbody>
@@ -556,6 +556,10 @@
 
 <script>
 const GOOGLE_SHEET_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzppKIUS8q7z3AAgItX5cHdL0UPkkSEILUaC7z5S-9tcGP8U9LtEhAmhNHh3ZkzALXz/exec";
+
+// ሰውየው ስታስረክብ ንፁህ (0 ዋጋ፣ 0 ብዛት፣ ባዶ history) ለማስጀመር ይህንን version ቀይር
+const FRESH_CLEAN_VERSION = "clean-start-2026-12-14-v1";
+const CLEAN_VERSION_KEY = "hamiltan_clean_version";
 
 const PINS = {
   "4829": "owner",
@@ -644,14 +648,24 @@ const DEFAULT_BEVERAGES = [
   { id: "highland_soft", name: "Lallaafaa Haayilaand", unit: "darzini (12)", packSize: 12, storeQty: 0, buyPrice: 0, sellPrice: 0, hamiltanQty: 0, jimaaQty: 0 }
 ];
 
+// ሁሉንም ዋጋ፣ ብዛት እና history ወደ 0 / ባዶ የሚያደርግ ንፁህ መነሻ
 function createDefaultState() {
   return {
     currentRole: null,
     updatedAt: 0,
     khat: {
-      remaining: 0, sold: 0, buyPrice: 0, sellPrice: 100, profit: 0, logs: [],
-      maxStock: 0, maxBuy: 0, maxSell: 0,
-      lawuzaStock: 0, lawuzaBuy: 0, lawuzaSell: 0,
+      remaining: 0,
+      sold: 0,
+      buyPrice: 0,
+      sellPrice: 0,
+      profit: 0,
+      logs: [],
+      maxStock: 0,
+      maxBuy: 0,
+      maxSell: 0,
+      lawuzaStock: 0,
+      lawuzaBuy: 0,
+      lawuzaSell: 0,
       weeklyHistory: []
     },
     beverages: DEFAULT_BEVERAGES.map(b => ({ ...b })),
@@ -684,33 +698,32 @@ function hydrateState(raw) {
   const savedBev = Array.isArray(merged.beverages) ? merged.beverages : [];
   const savedBevMap = new Map(savedBev.map(b => [b.id, b]));
 
-  const legacySofts = savedBev.filter(b => b.id && b.id.startsWith("soft_"));
-  const legacyStore = legacySofts.reduce((s, x) => s + (Number(x.storeQty) || 0), 0);
-  const legacyHam = legacySofts.reduce((s, x) => s + (Number(x.hamiltanQty) || 0), 0);
-  const legacyJim = legacySofts.reduce((s, x) => s + (Number(x.jimaaQty) || 0), 0);
-
   merged.beverages = DEFAULT_BEVERAGES.map(defBev => {
     const found = savedBevMap.get(defBev.id) || {};
-    if (defBev.id === "highland_soft" && !savedBevMap.has("highland_soft") && legacySofts.length) {
-      return {
-        ...defBev,
-        ...found,
-        unit: "darzini (12)",
-        packSize: 12,
-        storeQty: +(found.storeQty || legacyStore).toFixed(2),
-        hamiltanQty: +(found.hamiltanQty || legacyHam).toFixed(2),
-        jimaaQty: +(found.jimaaQty || legacyJim).toFixed(2)
-      };
-    }
     return { ...defBev, ...found };
   });
 
   return merged;
 }
 
-let state = hydrateState(JSON.parse(localStorage.getItem("hamiltan_sync_state") || "null"));
+let isFreshCleanActive = false;
 
-// Preserve active dropdown selection across re-renders
+function initCleanStartIfNeeded() {
+  const appliedVersion = localStorage.getItem(CLEAN_VERSION_KEY);
+  if (appliedVersion !== FRESH_CLEAN_VERSION) {
+    localStorage.removeItem("hamiltan_sync_state");
+    const fresh = createDefaultState();
+    fresh.updatedAt = Date.now();
+    localStorage.setItem("hamiltan_sync_state", JSON.stringify(fresh));
+    localStorage.setItem(CLEAN_VERSION_KEY, FRESH_CLEAN_VERSION);
+    isFreshCleanActive = true;
+    return fresh;
+  }
+  return hydrateState(JSON.parse(localStorage.getItem("hamiltan_sync_state") || "null"));
+}
+
+let state = initCleanStartIfNeeded();
+
 function syncSelectOptions(selectEl, itemsHtml, fallbackValue) {
   if (!selectEl) return;
   const prevVal = selectEl.value;
@@ -798,7 +811,9 @@ function login() {
   saveLocalState();
   document.getElementById("pinInput").value = "";
   render();
-  pullFromSheet(false);
+  if (!isFreshCleanActive) {
+    pullFromSheet(false);
+  }
 }
 
 function logout() {
@@ -807,7 +822,6 @@ function logout() {
   render();
 }
 
-// Owner adds water / highland soft drink stock & sets flexible prices
 function ownerAddBeverageStock() {
   if (state.currentRole !== "owner") return;
   const id = document.getElementById("ownerBevAddSelect").value;
@@ -859,7 +873,6 @@ function updateBevDeductHint() {
   }
 }
 
-// Storekeeper deducts beverages: Highland soft drink is issued in Dozens (12 pieces per dozen to Mana Jimaa)
 function bevKeeperDeduct() {
   if (state.currentRole !== "beverage_keeper" && state.currentRole !== "owner") return;
   const target = document.getElementById("bevDeductTarget").value;
@@ -931,7 +944,6 @@ function sellHamiltanBev(id) {
   pushToSheet();
 }
 
-// Owner adds Khat stock & sets flexible buy/sell prices (any number allowed)
 function addKhatStock() {
   if (state.currentRole !== "owner") return;
   const qty = parseFloat(document.getElementById("khatAddQty").value);
@@ -1029,7 +1041,6 @@ function sellJimaaExtra(type) {
   pushToSheet();
 }
 
-// Khat house sells Highland soft drink or water by single piece (firoota)
 function sellJimaaBev(id) {
   if (state.currentRole !== "seller") return;
   const bev = state.beverages.find(b => b.id === id);
@@ -1321,13 +1332,18 @@ function render() {
 
 setInterval(() => {
   const activeTag = document.activeElement && document.activeElement.tagName;
-  if (state.currentRole && activeTag !== "SELECT" && activeTag !== "INPUT") {
+  if (state.currentRole && activeTag !== "SELECT" && activeTag !== "INPUT" && !isFreshCleanActive) {
     pullFromSheet(false);
   }
 }, 5000);
 
 render();
-pullFromSheet(false);
+if (isFreshCleanActive) {
+  // ንፁህ ዳታውን ወደ Google Sheet አንድ ጊዜ እንዲላክ
+  pushToSheet();
+} else {
+  pullFromSheet(false);
+}
 </script>
 </body>
 </html>
