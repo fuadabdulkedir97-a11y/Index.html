@@ -4,6 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Restauranti Hamiltan & Mana Jimaa</title>
+
+  <!-- App Icon & PWA Settings -->
+  <link rel="icon" type="image/jpeg" href="./icon.jpg" />
+  <link rel="apple-touch-icon" href="./icon.jpg" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Hamilton" />
+  <meta name="theme-color" content="#102a20" />
+
   <style>
     :root {
       --primary: #1b4332;
@@ -621,7 +631,6 @@ const DEFAULT_ITEMS = [
   ["Qayisiri", "lakkoofsa/firoota"], ["Avokaadoo", "kg"]
 ];
 
-// Combined Lallaafaa Qaruuraa (1 saaxinii = 24 firoota) + 3 fixed Bishaan sizes
 const DEFAULT_BEVERAGES = [
   { id: "water_05", name: "Bishaan Haayilaand 0.5L", unit: "firoota", packSize: 1, storeQty: 0, buyPrice: 0, sellPrice: 0, hamiltanQty: 0, jimaaQty: 0 },
   { id: "water_1",  name: "Bishaan Haayilaand 1L",   unit: "firoota", packSize: 1, storeQty: 0, buyPrice: 0, sellPrice: 0, hamiltanQty: 0, jimaaQty: 0 },
@@ -669,7 +678,6 @@ function hydrateState(raw) {
   const savedBev = Array.isArray(merged.beverages) ? merged.beverages : [];
   const savedBevMap = new Map(savedBev.map(b => [b.id, b]));
 
-  // Merge legacy separate soft drink items into soft_mixed if present
   const legacySofts = savedBev.filter(b => b.id && b.id.startsWith("soft_") && b.id !== "soft_mixed");
   const legacyStore = legacySofts.reduce((s, x) => s + (Number(x.storeQty) || 0), 0);
   const legacyHam = legacySofts.reduce((s, x) => s + (Number(x.hamiltanQty) || 0), 0);
@@ -832,7 +840,6 @@ function bevKeeperDeduct() {
   pushToSheet();
 }
 
-// Hamiltan Cashier: strictly sell only (no adding/restocking)
 function sellHamiltanBev(id) {
   if (state.currentRole !== "beverage_cashier") return;
   const bev = state.beverages.find(b => b.id === id);
@@ -1078,7 +1085,6 @@ function render() {
   const isBevKeeper = role === "beverage_keeper";
   const isBevCashier = role === "beverage_cashier";
 
-  // Owner sees management, pricing, stock controls & history — NO sell buttons on Owner page
   document.getElementById("ownerBevPricingCard").classList.toggle("hidden", !isOwner);
   document.getElementById("khatSection").classList.toggle("hidden", !(isOwner || isSeller));
   document.getElementById("hamiltanCashierSection").classList.toggle("hidden", !(isOwner || isBevCashier));
