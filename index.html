@@ -330,25 +330,25 @@
     <div id="ownerBevPricingCard" class="card hidden">
       <div class="section-header">
         <span id="secPriceIcon"></span>
-        <h2>Bishaan, Lallaafaa Haayilaand & Gatii (Abbaa Qabeenyaa Qofa)</h2>
+        <h2>Bishaan, Lallaafaa (Haayilaand & Xarmuusa) fi Gatii (Abbaa Qabeenyaa Qofa)</h2>
       </div>
       <div class="note">
-        Bishaanii fi Lallaafaa (Lallaafaa Haayilaand 1 Darzini = 12 firoota) kuusaatti dabaluu fi gatii bittaa/gurgurtaa (baay'ina kamuu) abbaa qabeenyaa qofatu to'ata.
+        Bishaanii fi Lallaafaa (<strong>Lallaafaa Haayilaand Plastic: 1 Darzini = 12 firoota</strong> | <strong>Lallaafaa Xarmuusa: 1 Saaxinii = 24 firoota</strong>) kuusaatti dabaluu fi gatii bittaa/gurgurtaa (1 firoota irratti) abbaa qabeenyaa qofatu to'ata.
       </div>
 
       <h3>Bishaan / Lallaafaa Kuusaatti Dabaluu (Abbaa Qabeenyaa Qofa)</h3>
       <div class="row-flex">
         <select id="ownerBevAddSelect"></select>
-        <input type="number" id="ownerBevAddQty" placeholder="Hamma dabalamu (Darzini / Firoota)" step="0.01" min="0" />
+        <input type="number" id="ownerBevAddQty" placeholder="Hamma dabalamu (Saaxinii / Darzini / Firoota)" step="0.01" min="0" />
         <input type="number" id="ownerBevAddBuy" placeholder="Gatii bittaa (1 firoota)" step="0.01" min="0" />
         <input type="number" id="ownerBevAddSell" placeholder="Gatii gurgurtaa (1 firoota)" step="0.01" min="0" />
         <button onclick="ownerAddBeverageStock()">Kuusaatti Dabali</button>
       </div>
 
-      <h3>Gatii Bishaanii fi Lallaafaa (1 Firoota irratti)</h3>
+      <h3>Gatii Bishaanii fi Lallaafaa (1 Firoota irratti — Gatii Sirreessuuf)</h3>
       <table>
         <thead>
-          <tr><th>Meeshaa</th><th>Safartuu</th><th>Gatii Bittaa (ETB)</th><th>Gatii Gurgurtaa (ETB)</th><th>Bu'aa / Firoota</th><th>Olkaa'i</th></tr>
+          <tr><th>Meeshaa</th><th>Safartuu Kuusaa</th><th>Gatii Bittaa (1 Firoota ETB)</th><th>Gatii Gurgurtaa (1 Firoota ETB)</th><th>Bu'aa / Firoota</th><th>Olkaa'i</th></tr>
         </thead>
         <tbody id="ownerBevPriceBody"></tbody>
       </table>
@@ -358,7 +358,7 @@
     <div id="khatSection" class="card">
       <div class="section-header">
         <span id="secKhatIcon"></span>
-        <h2>Mana Caatii / Mana Jimaa (Caatii, Bishaan, Lallaafaa Haayilaand, Max, Lawuza)</h2>
+        <h2>Mana Caatii / Mana Jimaa (Caatii, Bishaan, Lallaafaa Haayilaand & Xarmuusa, Max, Lawuza)</h2>
       </div>
 
       <div id="ownerKhatControls" class="hidden">
@@ -405,7 +405,7 @@
         </div>
       </div>
 
-      <h3>Bishaanii fi Lallaafaa Mana Jimaa (Firootaan Gurgurama)</h3>
+      <h3>Bishaanii fi Lallaafaa Mana Jimaa (Storekeeper irraa Saaxinii/Darziniin dhufee Firootaan Gurgurama)</h3>
       <div id="jimaaBevCardGrid" class="item-grid"></div>
 
       <div id="sellerKhatControls" style="margin-top:16px;">
@@ -445,7 +445,7 @@
         <span id="secCashierIcon"></span>
         <h2>Hamiltan Cashier — Gurgurtaa Bishaanii fi Lallaafaa (Gurguruu Qofa)</h2>
       </div>
-      <div class="note">Cashier kun meeshaa hin dabalu; Bishaan Haayilaand fi Lallaafaa Haayilaand Storekeeper irraa dhufe firootaan gurgura qofa.</div>
+      <div class="note">Cashier kun meeshaa hin dabalu; Bishaan Haayilaand, Lallaafaa Haayilaand (Plastic) fi Lallaafaa Xarmuusa (Saaxinii) Storekeeper irraa dhufe <strong>firootaan</strong> gurgura qofa.</div>
       <div id="hamiltanCashierCardGrid" class="item-grid"></div>
 
       <div id="hamiltanSalesLogBox" class="hidden" style="margin-top:16px;">
@@ -464,15 +464,16 @@
         <h2>Kuusaa Bishaanii fi Lallaafaa (Beverage Storekeeper)</h2>
       </div>
       <div class="note">
-        Lallaafaa Haayilaand safartuun isaa <strong>Darzini (1 Darzini = 12 firoota)</strong> dha. Storekeeper gara Mana Jimaa yoo baasu <strong>Darziniin</strong> baasa (1 Darzini = 12 firoota Mana Jimaatti gala); gara Hamiltan yoo baasu safartuu meeshaa (Darzini=12 / Firoota) dhaan darba. Kuusaatti dabaluun garuu <strong>Abbaa Qabeenyaa (Owner)</strong> qofaati.
+        <strong>Lallaafaa Xarmuusa:</strong> safartuun isaa <strong>Saaxinii (1 Saaxinii = 24 firoota)</strong> dha — Storekeeper gara <strong>Hamiltan</strong> ykn <strong>Mana Jimaa</strong> yoo baasu <strong>Saaxiniin</strong> baasa (1 Saaxinii = 24 firoota ta'ee darba).<br/>
+        <strong>Lallaafaa Haayilaand (Plastic):</strong> safartuun isaa <strong>Darzini (1 Darzini = 12 firoota)</strong> dha. Kuusaatti dabaluun garuu <strong>Abbaa Qabeenyaa (Owner)</strong> qofaati.
       </div>
 
       <div id="bevKeeperDeductControls" class="hidden" style="margin-top:12px;">
-        <h3>Bishaan / Lallaafaa Baasuu (Mana Jimaa Darziniin / Hamiltan)</h3>
+        <h3>Bishaan / Lallaafaa Baasuu (Gara Hamiltan ykn Mana Jimaa)</h3>
         <div class="row-flex">
           <select id="bevDeductTarget" onchange="updateBevDeductHint()">
-            <option value="Mana Jimaa">Mana Jimaa (Caatii — Darziniin / Firootaan)</option>
             <option value="Hamiltan">Hamiltan (Cashier)</option>
+            <option value="Mana Jimaa">Mana Jimaa (Caatii)</option>
           </select>
           <select id="bevDeductItemSelect" onchange="updateBevDeductHint()"></select>
           <input type="number" id="bevDeductQty" placeholder="Hamma ba'u" step="0.01" min="0" />
@@ -557,8 +558,8 @@
 <script>
 const GOOGLE_SHEET_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzppKIUS8q7z3AAgItX5cHdL0UPkkSEILUaC7z5S-9tcGP8U9LtEhAmhNHh3ZkzALXz/exec";
 
-// ሰውየው ስታስረክብ ንፁህ (0 ዋጋ፣ 0 ብዛት፣ ባዶ history) ለማስጀመር ይህንን version ቀይር
-const FRESH_CLEAN_VERSION = "clean-start-2026-12-14-v1";
+// Lallaafaa Xarmuusa (Saaxinii) haaraa galchuuf version haaromfame
+const FRESH_CLEAN_VERSION = "clean-start-2026-12-14-v2";
 const CLEAN_VERSION_KEY = "hamiltan_clean_version";
 
 const PINS = {
@@ -578,6 +579,10 @@ function makeArt(kind) {
     soda: {
       bg: "#fee2e2",
       svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="10" y="2.5" width="4" height="3.5" rx="1" fill="#b91c1c"/><path d="M8 8.5C8 7.1 9 6 10.2 6H13.8C15 6 16 7.1 16 8.5V20.5C16 21.3 15.3 22 14.5 22H9.5C8.7 22 8 21.3 8 20.5V8.5Z" fill="#dc2626"/><rect x="8.5" y="11" width="7" height="5" fill="#fef2f2" opacity="0.9"/></svg>`
+    },
+    bottle_crate: {
+      bg: "#ffedd5",
+      svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="3" y="9" width="18" height="11" rx="2" fill="#ea580c"/><rect x="6" y="4" width="3" height="5" rx="1" fill="#9a3412"/><rect x="10.5" y="4" width="3" height="5" rx="1" fill="#9a3412"/><rect x="15" y="4" width="3" height="5" rx="1" fill="#9a3412"/><line x1="3" y1="14" x2="21" y2="14" stroke="#fed7aa" stroke-width="1.6"/></svg>`
     },
     khat: {
       bg: "#dcfce7",
@@ -614,6 +619,7 @@ function makeArt(kind) {
 
 function getItemArtKind(name) {
   const n = (name || "").toLowerCase();
+  if (n.includes("xarmuusa") || n.includes("saaxinii")) return "bottle_crate";
   if (n.includes("bishaan") || n.includes("water") || n.includes("0.5l") || n.includes("1l") || n.includes("2l")) return "water";
   if (n.includes("lallaafaa") || n.includes("coca") || n.includes("fanta") || n.includes("sprite") || n.includes("kinoo")) return "soda";
   if (n.includes("caatii") || n.includes("khat")) return "khat";
@@ -642,13 +648,13 @@ const DEFAULT_ITEMS = [
 ];
 
 const DEFAULT_BEVERAGES = [
-  { id: "water_05", name: "Bishaan Haayilaand 0.5L", unit: "firoota", packSize: 1, storeQty: 0, buyPrice: 0, sellPrice: 0, hamiltanQty: 0, jimaaQty: 0 },
-  { id: "water_1",  name: "Bishaan Haayilaand 1L",   unit: "firoota", packSize: 1, storeQty: 0, buyPrice: 0, sellPrice: 0, hamiltanQty: 0, jimaaQty: 0 },
-  { id: "water_2",  name: "Bishaan Haayilaand 2L",   unit: "firoota", packSize: 1, storeQty: 0, buyPrice: 0, sellPrice: 0, hamiltanQty: 0, jimaaQty: 0 },
-  { id: "highland_soft", name: "Lallaafaa Haayilaand", unit: "darzini (12)", packSize: 12, storeQty: 0, buyPrice: 0, sellPrice: 0, hamiltanQty: 0, jimaaQty: 0 }
+  { id: "water_05", name: "Bishaan Haayilaand 0.5L", unit: "firoota", unitShort: "firoota", packSize: 1, storeQty: 0, buyPrice: 0, sellPrice: 0, hamiltanQty: 0, jimaaQty: 0 },
+  { id: "water_1",  name: "Bishaan Haayilaand 1L",   unit: "firoota", unitShort: "firoota", packSize: 1, storeQty: 0, buyPrice: 0, sellPrice: 0, hamiltanQty: 0, jimaaQty: 0 },
+  { id: "water_2",  name: "Bishaan Haayilaand 2L",   unit: "firoota", unitShort: "firoota", packSize: 1, storeQty: 0, buyPrice: 0, sellPrice: 0, hamiltanQty: 0, jimaaQty: 0 },
+  { id: "highland_soft", name: "Lallaafaa Haayilaand (Plastic)", unit: "darzini (12)", unitShort: "darzini", packSize: 12, storeQty: 0, buyPrice: 0, sellPrice: 0, hamiltanQty: 0, jimaaQty: 0 },
+  { id: "bottle_soft",   name: "Lallaafaa Xarmuusa (Saaxinii)",    unit: "saaxinii (24)", unitShort: "saaxinii", packSize: 24, storeQty: 0, buyPrice: 0, sellPrice: 0, hamiltanQty: 0, jimaaQty: 0 }
 ];
 
-// ሁሉንም ዋጋ፣ ብዛት እና history ወደ 0 / ባዶ የሚያደርግ ንፁህ መነሻ
 function createDefaultState() {
   return {
     currentRole: null,
@@ -700,7 +706,14 @@ function hydrateState(raw) {
 
   merged.beverages = DEFAULT_BEVERAGES.map(defBev => {
     const found = savedBevMap.get(defBev.id) || {};
-    return { ...defBev, ...found };
+    return {
+      ...defBev,
+      ...found,
+      name: defBev.name,
+      unit: defBev.unit,
+      unitShort: defBev.unitShort,
+      packSize: defBev.packSize
+    };
   });
 
   return merged;
@@ -866,8 +879,10 @@ function updateBevDeductHint() {
   const bev = state.beverages.find(b => b.id === id);
   if (!bev || !hintEl) return;
 
-  if (bev.id === "highland_soft") {
-    hintEl.textContent = `Lallaafaa Haayilaand: Darziniin galchi (1 Darzini = 12 firoota). Gara ${target} yoo baastu 1 Darzini = 12 firoota ta'ee darba.`;
+  if (bev.id === "bottle_soft") {
+    hintEl.textContent = `Lallaafaa Xarmuusa: Saaxiniin galchi (1 Saaxinii = 24 firoota). Gara ${target} yoo baastu 1 Saaxinii = 24 firoota ta'ee darba; ${target} irratti firootaan gurgurama.`;
+  } else if (bev.id === "highland_soft") {
+    hintEl.textContent = `Lallaafaa Haayilaand (Plastic): Darziniin galchi (1 Darzini = 12 firoota). Gara ${target} yoo baastu 1 Darzini = 12 firoota ta'ee darba.`;
   } else {
     hintEl.textContent = `${bev.name}: Firootaan galchi. Gara ${target} firootaan darba.`;
   }
@@ -882,42 +897,34 @@ function bevKeeperDeduct() {
   const bev = state.beverages.find(b => b.id === id);
   if (!bev) return;
 
-  if (bev.id === "highland_soft" && target === "Mana Jimaa") {
-    if (!Number.isInteger(qty)) {
-      return alert("Lallaafaa gara Mana Jimaa baasuuf lakkoofsa darzini guutuu galchi (fkn 1, 2).");
-    }
-    if (bev.storeQty < qty) {
-      return alert(`Kuusaa keessatti darzini gahaan hin jiru! Hafe: ${bev.storeQty} darzini`);
-    }
-    bev.storeQty = +(bev.storeQty - qty).toFixed(2);
-    const pieces = qty * 12;
-    bev.jimaaQty = +(bev.jimaaQty + pieces).toFixed(2);
-
-    state.bevTransfers.unshift({
-      time: new Date().toLocaleString(),
-      target,
-      itemName: bev.name,
-      rawQty: `${qty} darzini`,
-      pieces
-    });
-  } else {
-    if (bev.storeQty < qty) return alert(`Kuusaa keessatti gahaan hin jiru! Hafe: ${bev.storeQty}`);
-    bev.storeQty = +(bev.storeQty - qty).toFixed(2);
-    const pieces = +(qty * bev.packSize).toFixed(2);
-    if (target === "Hamiltan") {
-      bev.hamiltanQty = +(bev.hamiltanQty + pieces).toFixed(2);
-    } else {
-      bev.jimaaQty = +(bev.jimaaQty + pieces).toFixed(2);
-    }
-
-    state.bevTransfers.unshift({
-      time: new Date().toLocaleString(),
-      target,
-      itemName: bev.name,
-      rawQty: `${qty} ${bev.packSize === 12 ? "darzini" : "firoota"}`,
-      pieces
-    });
+  if (bev.id === "bottle_soft" && !Number.isInteger(qty)) {
+    return alert("Lallaafaa Xarmuusa baasuuf lakkoofsa saaxinii guutuu galchi (fkn 1, 2).");
   }
+
+  if (bev.id === "highland_soft" && target === "Mana Jimaa" && !Number.isInteger(qty)) {
+    return alert("Lallaafaa gara Mana Jimaa baasuuf lakkoofsa darzini guutuu galchi (fkn 1, 2).");
+  }
+
+  if (bev.storeQty < qty) {
+    return alert(`Kuusaa keessatti gahaan hin jiru! Hafe: ${bev.storeQty} ${bev.unitShort}`);
+  }
+
+  bev.storeQty = +(bev.storeQty - qty).toFixed(2);
+  const pieces = +(qty * bev.packSize).toFixed(2);
+
+  if (target === "Hamiltan") {
+    bev.hamiltanQty = +(bev.hamiltanQty + pieces).toFixed(2);
+  } else {
+    bev.jimaaQty = +(bev.jimaaQty + pieces).toFixed(2);
+  }
+
+  state.bevTransfers.unshift({
+    time: new Date().toLocaleString(),
+    target,
+    itemName: bev.name,
+    rawQty: `${qty} ${bev.unitShort}`,
+    pieces
+  });
 
   document.getElementById("bevDeductQty").value = "";
   render();
@@ -928,7 +935,7 @@ function sellHamiltanBev(id) {
   if (state.currentRole !== "beverage_cashier") return;
   const bev = state.beverages.find(b => b.id === id);
   if (!bev || bev.hamiltanQty <= 0) return alert("Hamiltan irratti hafeen dhumeera!");
-  if (!confirm(`${bev.name} (1) gatii ${bev.sellPrice} ETB gurguruu ni mirkaneessitaa?`)) return;
+  if (!confirm(`${bev.name} (1 firoota) gatii ${bev.sellPrice} ETB gurguruu ni mirkaneessitaa?`)) return;
 
   const profit = +(bev.sellPrice - bev.buyPrice).toFixed(2);
   bev.hamiltanQty = +(bev.hamiltanQty - 1).toFixed(2);
@@ -1292,7 +1299,7 @@ function render() {
           </div>
         </div>
         <div>
-          <div class="item-qty">Hafe: ${b.storeQty} ${b.packSize === 12 ? "darzini" : ""}</div>
+          <div class="item-qty">Hafe: ${b.storeQty} ${b.unitShort}</div>
           <div class="item-sub">Walitti: ${totalPieces} firoota</div>
         </div>
       </div>
@@ -1339,7 +1346,6 @@ setInterval(() => {
 
 render();
 if (isFreshCleanActive) {
-  // ንፁህ ዳታውን ወደ Google Sheet አንድ ጊዜ እንዲላክ
   pushToSheet();
 } else {
   pullFromSheet(false);
