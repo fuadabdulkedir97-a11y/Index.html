@@ -326,13 +326,26 @@
       <div id="syncStatus" class="sync-bar">Google Sheet waliin wal-simsiifamaa jira...</div>
     </div>
 
-    <!-- OWNER BEVERAGE PRICE SETUP -->
+    <!-- OWNER BEVERAGE PRICE & STOCK CONTROL -->
     <div id="ownerBevPricingCard" class="card hidden">
       <div class="section-header">
         <span id="secPriceIcon"></span>
-        <h2>Gatii Bishaanii fi Lallaafaa (Abbaa Qabeenyaa Qofa)</h2>
+        <h2>Bishaan, Lallaafaa Haayilaand & Gatii (Abbaa Qabeenyaa Qofa)</h2>
       </div>
-      <div class="note">Gatii bittaa (Cost) fi gatii gurgurtaa (Sell) firoota/qaruuraa tokkoon irratti galchaa.</div>
+      <div class="note">
+        Bishaanii fi Lallaafaa (Lallaafaa Haayilaand 1 Darzini = 12 firoota) kuusaatti dabaluu fi gatii bittaa/gurgurtaa (baay'ina kamuu) abbaa qabeenyaa qofatu to'ata.
+      </div>
+
+      <h3>Bishaan / Lallaafaa Kuusaatti Dabaluu (Abbaa Qabeenyaa Qofa)</h3>
+      <div class="row-flex">
+        <select id="ownerBevAddSelect"></select>
+        <input type="number" id="ownerBevAddQty" placeholder="Hamma dabalamu (Darzini / Firoota)" step="0.01" min="0" />
+        <input type="number" id="ownerBevAddBuy" placeholder="Gatii bittaa (1 firoota)" step="0.01" min="0" />
+        <input type="number" id="ownerBevAddSell" placeholder="Gatii gurgurtaa (1 firoota)" step="0.01" min="0" />
+        <button onclick="ownerAddBeverageStock()">Kuusaatti Dabali</button>
+      </div>
+
+      <h3>Gatii Bishaanii fi Lallaafaa (1 Firoota irratti)</h3>
       <table>
         <thead>
           <tr><th>Meeshaa</th><th>Safartuu</th><th>Gatii Bittaa (ETB)</th><th>Gatii Gurgurtaa (ETB)</th><th>Bu'aa / Firoota</th><th>Olkaa'i</th></tr>
@@ -349,12 +362,12 @@
       </div>
 
       <div id="ownerKhatControls" class="hidden">
-        <h3>Caatii Dabaluu (Abbaa Qabeenyaa Qofa)</h3>
+        <h3>Caatii Dabaluu & Gatii Sirreessuu (Abbaa Qabeenyaa Qofa)</h3>
         <div class="row-flex">
-          <input type="number" id="khatAddQty" placeholder="Lakkoofsa caatii (fkn 100)" min="1" />
-          <input type="number" id="khatBuyPrice" placeholder="Gatii bittaa tokkoo (fkn 100)" min="0" step="0.01" />
-          <input type="number" id="khatSellPrice" placeholder="Gatii gurgurtaa tokkoo (fkn 120)" min="0" step="0.01" />
-          <button onclick="addKhatStock()">Caatii Dabali</button>
+          <input type="number" id="khatAddQty" placeholder="Lakkoofsa caatii (fkn 100)" min="0" step="0.01" />
+          <input type="number" id="khatBuyPrice" placeholder="Gatii bittaa tokkoo (gatii kamuu)" min="0" step="0.01" />
+          <input type="number" id="khatSellPrice" placeholder="Gatii gurgurtaa tokkoo (gatii kamuu)" min="0" step="0.01" />
+          <button onclick="addKhatStock()">Caatii & Gatii Olkaa'i</button>
         </div>
 
         <h3>Gatii Gurgurtaa & Bittaa Meeshaalee Mana Jimaa (Max, Lawuza)</h3>
@@ -363,8 +376,8 @@
             <option value="max">Max (Firoota)</option>
             <option value="lawuza">Lawuza (Firoota — 1kg = 38 firoota)</option>
           </select>
-          <input type="number" id="jimaaBuyInput" placeholder="Gatii bittaa 1 firoota" step="0.01" />
-          <input type="number" id="jimaaSellInput" placeholder="Gatii gurgurtaa 1 firoota" step="0.01" />
+          <input type="number" id="jimaaBuyInput" placeholder="Gatii bittaa 1 firoota" min="0" step="0.01" />
+          <input type="number" id="jimaaSellInput" placeholder="Gatii gurgurtaa 1 firoota" min="0" step="0.01" />
           <button onclick="saveJimaaItemPrices()">Gatii Olkaa'i</button>
         </div>
       </div>
@@ -392,7 +405,7 @@
         </div>
       </div>
 
-      <h3>Bishaanii fi Lallaafaa Mana Jimaa</h3>
+      <h3>Bishaanii fi Lallaafaa Mana Jimaa (Firootaan Gurgurama)</h3>
       <div id="jimaaBevCardGrid" class="item-grid"></div>
 
       <div id="sellerKhatControls" style="margin-top:16px;">
@@ -432,7 +445,7 @@
         <span id="secCashierIcon"></span>
         <h2>Hamiltan Cashier — Gurgurtaa Bishaanii fi Lallaafaa (Gurguruu Qofa)</h2>
       </div>
-      <div class="note">Cashier kun meeshaa hin dabalu; Bishaan Haayilaand fi Lallaafaa Storekeeper irraa dhufe firootaan gurgura qofa.</div>
+      <div class="note">Cashier kun meeshaa hin dabalu; Bishaan Haayilaand fi Lallaafaa Haayilaand Storekeeper irraa dhufe firootaan gurgura qofa.</div>
       <div id="hamiltanCashierCardGrid" class="item-grid"></div>
 
       <div id="hamiltanSalesLogBox" class="hidden" style="margin-top:16px;">
@@ -448,31 +461,24 @@
     <div id="bevStoreSection" class="card hidden">
       <div class="section-header">
         <span id="secBevStoreIcon"></span>
-        <h2>Kuusaa Bishaanii fi Lallaafaa (Beverage Storekeeper — Addaa)</h2>
+        <h2>Kuusaa Bishaanii fi Lallaafaa (Beverage Storekeeper)</h2>
       </div>
-      <div class="note">Bishaan (0.5L, 1L, 2L) fi Lallaafaa Qaruuraa walitti makame (1 Saaxinii = 24 firoota). Baasii (Deduct) gara <strong>Hamiltan</strong> ykn <strong>Mana Jimaa</strong> qofa.</div>
-
-      <div id="bevKeeperAddControls" class="hidden">
-        <h3>Bishaan / Lallaafaa Kuusaatti Dabaluu</h3>
-        <div class="row-flex">
-          <select id="bevStockItemSelect"></select>
-          <input type="number" id="bevAddQty" placeholder="Hamma (Lallaafaa: Saaxinii, Bishaan: Firoota)" step="0.01" />
-          <button onclick="bevKeeperRestock()">Kuusaatti Dabali</button>
-        </div>
-        <div class="note">Hubachiisa: Lallaafaa yoo dabaltu Saaxinii galchi (fkn 2 saaxinii = 48 firoota).</div>
+      <div class="note">
+        Lallaafaa Haayilaand safartuun isaa <strong>Darzini (1 Darzini = 12 firoota)</strong> dha. Storekeeper gara Mana Jimaa yoo baasu <strong>Darziniin</strong> baasa (1 Darzini = 12 firoota Mana Jimaatti gala); gara Hamiltan yoo baasu safartuu meeshaa (Darzini=12 / Firoota) dhaan darba. Kuusaatti dabaluun garuu <strong>Abbaa Qabeenyaa (Owner)</strong> qofaati.
       </div>
 
       <div id="bevKeeperDeductControls" class="hidden" style="margin-top:12px;">
-        <h3>Bishaan / Lallaafaa Baasuu (Hamiltan ykn Mana Jimaa Qofa)</h3>
+        <h3>Bishaan / Lallaafaa Baasuu (Mana Jimaa Darziniin / Hamiltan)</h3>
         <div class="row-flex">
-          <select id="bevDeductTarget">
+          <select id="bevDeductTarget" onchange="updateBevDeductHint()">
+            <option value="Mana Jimaa">Mana Jimaa (Caatii — Darziniin / Firootaan)</option>
             <option value="Hamiltan">Hamiltan (Cashier)</option>
-            <option value="Mana Jimaa">Mana Jimaa (Caatii)</option>
           </select>
-          <select id="bevDeductItemSelect"></select>
-          <input type="number" id="bevDeductQty" placeholder="Hamma ba'u (Lallaafaa: Saaxinii, Bishaan: Firoota)" step="0.01" />
+          <select id="bevDeductItemSelect" onchange="updateBevDeductHint()"></select>
+          <input type="number" id="bevDeductQty" placeholder="Hamma ba'u" step="0.01" min="0" />
           <button onclick="bevKeeperDeduct()">Baasi (Deduct)</button>
         </div>
+        <div id="bevDeductHint" class="note"></div>
       </div>
 
       <h3>Kuusaa Bishaanii fi Lallaafaa Ammaa</h3>
@@ -635,7 +641,7 @@ const DEFAULT_BEVERAGES = [
   { id: "water_05", name: "Bishaan Haayilaand 0.5L", unit: "firoota", packSize: 1, storeQty: 0, buyPrice: 0, sellPrice: 0, hamiltanQty: 0, jimaaQty: 0 },
   { id: "water_1",  name: "Bishaan Haayilaand 1L",   unit: "firoota", packSize: 1, storeQty: 0, buyPrice: 0, sellPrice: 0, hamiltanQty: 0, jimaaQty: 0 },
   { id: "water_2",  name: "Bishaan Haayilaand 2L",   unit: "firoota", packSize: 1, storeQty: 0, buyPrice: 0, sellPrice: 0, hamiltanQty: 0, jimaaQty: 0 },
-  { id: "soft_mixed", name: "Lallaafaa Qaruuraa (Walitti Makamaa)", unit: "saaxinii (24)", packSize: 24, storeQty: 0, buyPrice: 0, sellPrice: 0, hamiltanQty: 0, jimaaQty: 0 }
+  { id: "highland_soft", name: "Lallaafaa Haayilaand", unit: "darzini (12)", packSize: 12, storeQty: 0, buyPrice: 0, sellPrice: 0, hamiltanQty: 0, jimaaQty: 0 }
 ];
 
 function createDefaultState() {
@@ -643,7 +649,7 @@ function createDefaultState() {
     currentRole: null,
     updatedAt: 0,
     khat: {
-      remaining: 0, sold: 0, buyPrice: 0, sellPrice: 120, profit: 0, logs: [],
+      remaining: 0, sold: 0, buyPrice: 0, sellPrice: 100, profit: 0, logs: [],
       maxStock: 0, maxBuy: 0, maxSell: 0,
       lawuzaStock: 0, lawuzaBuy: 0, lawuzaSell: 0,
       weeklyHistory: []
@@ -678,17 +684,19 @@ function hydrateState(raw) {
   const savedBev = Array.isArray(merged.beverages) ? merged.beverages : [];
   const savedBevMap = new Map(savedBev.map(b => [b.id, b]));
 
-  const legacySofts = savedBev.filter(b => b.id && b.id.startsWith("soft_") && b.id !== "soft_mixed");
+  const legacySofts = savedBev.filter(b => b.id && b.id.startsWith("soft_"));
   const legacyStore = legacySofts.reduce((s, x) => s + (Number(x.storeQty) || 0), 0);
   const legacyHam = legacySofts.reduce((s, x) => s + (Number(x.hamiltanQty) || 0), 0);
   const legacyJim = legacySofts.reduce((s, x) => s + (Number(x.jimaaQty) || 0), 0);
 
   merged.beverages = DEFAULT_BEVERAGES.map(defBev => {
     const found = savedBevMap.get(defBev.id) || {};
-    if (defBev.id === "soft_mixed" && !savedBevMap.has("soft_mixed") && legacySofts.length) {
+    if (defBev.id === "highland_soft" && !savedBevMap.has("highland_soft") && legacySofts.length) {
       return {
         ...defBev,
         ...found,
+        unit: "darzini (12)",
+        packSize: 12,
         storeQty: +(found.storeQty || legacyStore).toFixed(2),
         hamiltanQty: +(found.hamiltanQty || legacyHam).toFixed(2),
         jimaaQty: +(found.jimaaQty || legacyJim).toFixed(2)
@@ -701,6 +709,21 @@ function hydrateState(raw) {
 }
 
 let state = hydrateState(JSON.parse(localStorage.getItem("hamiltan_sync_state") || "null"));
+
+// Preserve active dropdown selection across re-renders
+function syncSelectOptions(selectEl, itemsHtml, fallbackValue) {
+  if (!selectEl) return;
+  const prevVal = selectEl.value;
+  const activeTag = document.activeElement;
+  if (activeTag === selectEl && selectEl.options.length > 0) return;
+  selectEl.innerHTML = itemsHtml;
+  const optionExists = Array.from(selectEl.options).some(o => o.value === prevVal);
+  if (prevVal && optionExists) {
+    selectEl.value = prevVal;
+  } else if (fallbackValue !== undefined) {
+    selectEl.value = String(fallbackValue);
+  }
+}
 
 function saveLocalState() {
   localStorage.setItem("hamiltan_sync_state", JSON.stringify(state));
@@ -784,6 +807,32 @@ function logout() {
   render();
 }
 
+// Owner adds water / highland soft drink stock & sets flexible prices
+function ownerAddBeverageStock() {
+  if (state.currentRole !== "owner") return;
+  const id = document.getElementById("ownerBevAddSelect").value;
+  const qty = parseFloat(document.getElementById("ownerBevAddQty").value);
+  const buy = parseFloat(document.getElementById("ownerBevAddBuy").value);
+  const sell = parseFloat(document.getElementById("ownerBevAddSell").value);
+  const bev = state.beverages.find(b => b.id === id);
+  if (!bev) return;
+
+  if (!isNaN(qty) && qty > 0) {
+    bev.storeQty = +(bev.storeQty + qty).toFixed(2);
+  } else if (isNaN(buy) && isNaN(sell)) {
+    return alert("Hamma dabalamu ykn gatii galchi.");
+  }
+
+  if (!isNaN(buy) && buy >= 0) bev.buyPrice = buy;
+  if (!isNaN(sell) && sell >= 0) bev.sellPrice = sell;
+
+  document.getElementById("ownerBevAddQty").value = "";
+  document.getElementById("ownerBevAddBuy").value = "";
+  document.getElementById("ownerBevAddSell").value = "";
+  render();
+  pushToSheet();
+}
+
 function updateBevPrice(id) {
   if (state.currentRole !== "owner") return;
   const buy = parseFloat(document.getElementById(`bevBuy_${id}`).value);
@@ -796,19 +845,21 @@ function updateBevPrice(id) {
   pushToSheet();
 }
 
-function bevKeeperRestock() {
-  if (state.currentRole !== "beverage_keeper" && state.currentRole !== "owner") return;
-  const id = document.getElementById("bevStockItemSelect").value;
-  const qty = parseFloat(document.getElementById("bevAddQty").value);
-  if (!qty || qty <= 0) return alert("Hamma dabalamu galchi.");
+function updateBevDeductHint() {
+  const target = document.getElementById("bevDeductTarget").value;
+  const id = document.getElementById("bevDeductItemSelect").value;
+  const hintEl = document.getElementById("bevDeductHint");
   const bev = state.beverages.find(b => b.id === id);
-  if (!bev) return;
-  bev.storeQty = +(bev.storeQty + qty).toFixed(2);
-  document.getElementById("bevAddQty").value = "";
-  render();
-  pushToSheet();
+  if (!bev || !hintEl) return;
+
+  if (bev.id === "highland_soft") {
+    hintEl.textContent = `Lallaafaa Haayilaand: Darziniin galchi (1 Darzini = 12 firoota). Gara ${target} yoo baastu 1 Darzini = 12 firoota ta'ee darba.`;
+  } else {
+    hintEl.textContent = `${bev.name}: Firootaan galchi. Gara ${target} firootaan darba.`;
+  }
 }
 
+// Storekeeper deducts beverages: Highland soft drink is issued in Dozens (12 pieces per dozen to Mana Jimaa)
 function bevKeeperDeduct() {
   if (state.currentRole !== "beverage_keeper" && state.currentRole !== "owner") return;
   const target = document.getElementById("bevDeductTarget").value;
@@ -817,23 +868,43 @@ function bevKeeperDeduct() {
   if (!qty || qty <= 0) return alert("Hamma ba'u galchi.");
   const bev = state.beverages.find(b => b.id === id);
   if (!bev) return;
-  if (bev.storeQty < qty) return alert(`Kuusaa keessatti gahaan hin jiru! Hafe: ${bev.storeQty}`);
 
-  bev.storeQty = +(bev.storeQty - qty).toFixed(2);
-  const pieces = +(qty * bev.packSize).toFixed(2);
-  if (target === "Hamiltan") {
-    bev.hamiltanQty = +(bev.hamiltanQty + pieces).toFixed(2);
-  } else {
+  if (bev.id === "highland_soft" && target === "Mana Jimaa") {
+    if (!Number.isInteger(qty)) {
+      return alert("Lallaafaa gara Mana Jimaa baasuuf lakkoofsa darzini guutuu galchi (fkn 1, 2).");
+    }
+    if (bev.storeQty < qty) {
+      return alert(`Kuusaa keessatti darzini gahaan hin jiru! Hafe: ${bev.storeQty} darzini`);
+    }
+    bev.storeQty = +(bev.storeQty - qty).toFixed(2);
+    const pieces = qty * 12;
     bev.jimaaQty = +(bev.jimaaQty + pieces).toFixed(2);
-  }
 
-  state.bevTransfers.unshift({
-    time: new Date().toLocaleString(),
-    target,
-    itemName: bev.name,
-    rawQty: `${qty} ${bev.packSize === 24 ? "saaxinii" : "firoota"}`,
-    pieces
-  });
+    state.bevTransfers.unshift({
+      time: new Date().toLocaleString(),
+      target,
+      itemName: bev.name,
+      rawQty: `${qty} darzini`,
+      pieces
+    });
+  } else {
+    if (bev.storeQty < qty) return alert(`Kuusaa keessatti gahaan hin jiru! Hafe: ${bev.storeQty}`);
+    bev.storeQty = +(bev.storeQty - qty).toFixed(2);
+    const pieces = +(qty * bev.packSize).toFixed(2);
+    if (target === "Hamiltan") {
+      bev.hamiltanQty = +(bev.hamiltanQty + pieces).toFixed(2);
+    } else {
+      bev.jimaaQty = +(bev.jimaaQty + pieces).toFixed(2);
+    }
+
+    state.bevTransfers.unshift({
+      time: new Date().toLocaleString(),
+      target,
+      itemName: bev.name,
+      rawQty: `${qty} ${bev.packSize === 12 ? "darzini" : "firoota"}`,
+      pieces
+    });
+  }
 
   document.getElementById("bevDeductQty").value = "";
   render();
@@ -860,16 +931,27 @@ function sellHamiltanBev(id) {
   pushToSheet();
 }
 
+// Owner adds Khat stock & sets flexible buy/sell prices (any number allowed)
 function addKhatStock() {
   if (state.currentRole !== "owner") return;
   const qty = parseFloat(document.getElementById("khatAddQty").value);
   const buy = parseFloat(document.getElementById("khatBuyPrice").value);
   const sell = parseFloat(document.getElementById("khatSellPrice").value);
-  if (!qty || qty <= 0) return alert("Lakkoofsa caatii galchi.");
-  state.khat.remaining += qty;
-  if (!isNaN(buy) && buy >= 0) state.khat.buyPrice = buy;
-  if (!isNaN(sell) && sell > 0) state.khat.sellPrice = sell;
+  const hasQty = !isNaN(qty) && qty > 0;
+  const hasBuy = !isNaN(buy) && buy >= 0;
+  const hasSell = !isNaN(sell) && sell >= 0;
+
+  if (!hasQty && !hasBuy && !hasSell) {
+    return alert("Lakkoofsa caatii ykn gatii bittaa/gurgurtaa galchi.");
+  }
+
+  if (hasQty) state.khat.remaining = +(state.khat.remaining + qty).toFixed(2);
+  if (hasBuy) state.khat.buyPrice = buy;
+  if (hasSell) state.khat.sellPrice = sell;
+
   document.getElementById("khatAddQty").value = "";
+  document.getElementById("khatBuyPrice").value = "";
+  document.getElementById("khatSellPrice").value = "";
   render();
   pushToSheet();
 }
@@ -897,7 +979,7 @@ function sellKhat() {
   if (state.khat.remaining <= 0) return alert("Caatiin dhumeera!");
   if (!confirm(`Caatii 1 gatii ${state.khat.sellPrice} ETB gurguruu ni mirkaneessitaa?`)) return;
   const unitProfit = +(state.khat.sellPrice - state.khat.buyPrice).toFixed(2);
-  state.khat.remaining -= 1;
+  state.khat.remaining = +(state.khat.remaining - 1).toFixed(2);
   state.khat.sold += 1;
   state.khat.profit = +(state.khat.profit + unitProfit).toFixed(2);
   state.khat.logs.unshift({
@@ -947,17 +1029,18 @@ function sellJimaaExtra(type) {
   pushToSheet();
 }
 
+// Khat house sells Highland soft drink or water by single piece (firoota)
 function sellJimaaBev(id) {
   if (state.currentRole !== "seller") return;
   const bev = state.beverages.find(b => b.id === id);
   if (!bev || bev.jimaaQty <= 0) return alert("Mana Jimaa irratti hafeen dhumeera!");
-  if (!confirm(`${bev.name} (1) gatii ${bev.sellPrice} ETB gurguruu ni mirkaneessitaa?`)) return;
+  if (!confirm(`${bev.name} (1 firoota) gatii ${bev.sellPrice} ETB gurguruu ni mirkaneessitaa?`)) return;
   const profit = +(bev.sellPrice - bev.buyPrice).toFixed(2);
   bev.jimaaQty = +(bev.jimaaQty - 1).toFixed(2);
   state.khat.profit = +(state.khat.profit + profit).toFixed(2);
   state.khat.logs.unshift({
     time: new Date().toLocaleString(),
-    itemName: `${bev.name} (Mana Jimaa)`,
+    itemName: `${bev.name} (Firoota - Mana Jimaa)`,
     buy: bev.buyPrice,
     sell: bev.sellPrice,
     profit,
@@ -1099,7 +1182,6 @@ function render() {
   document.getElementById("hamiltanSalesLogBox").classList.toggle("hidden", !isOwner);
   document.getElementById("bevTransferLogBox").classList.toggle("hidden", !isOwner);
 
-  document.getElementById("bevKeeperAddControls").classList.toggle("hidden", !isBevKeeper);
   document.getElementById("bevKeeperDeductControls").classList.toggle("hidden", !isBevKeeper);
 
   document.getElementById("ownerStoreControls").classList.toggle("hidden", !isOwner);
@@ -1121,12 +1203,12 @@ function render() {
         ${makeArt(getItemArtKind(b.name))}
         <div>
           <div class="item-title">${b.name}</div>
-          <div class="item-sub">Gatii: ${b.sellPrice} ETB</div>
+          <div class="item-sub">Gatii 1 firoota: ${b.sellPrice} ETB</div>
         </div>
       </div>
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <span class="item-qty">${b.jimaaQty} firoota</span>
-        ${isSeller ? `<button class="sm" onclick="sellJimaaBev('${b.id}')">1 Gurguri</button>` : ""}
+        ${isSeller ? `<button class="sm" onclick="sellJimaaBev('${b.id}')">1 Firoota Gurguri</button>` : ""}
       </div>
     </div>
   `).join("");
@@ -1139,13 +1221,19 @@ function render() {
     `<tr><td>${w.savedAt}</td><td>${w.khatSold}</td><td>${w.totalSell} ETB</td><td>${w.totalBuy} ETB</td><td><strong>${w.netProfit} ETB</strong></td></tr>`
   ).join("");
 
+  const ownerBevSel = document.getElementById("ownerBevAddSelect");
+  const ownerBevOpts = state.beverages.map(b =>
+    `<option value="${b.id}">${b.name} (${b.unit}) — Hafe: ${b.storeQty}</option>`
+  ).join("");
+  syncSelectOptions(ownerBevSel, ownerBevOpts, state.beverages[0] && state.beverages[0].id);
+
   document.getElementById("ownerBevPriceBody").innerHTML = state.beverages.map(b => {
     const unitProfit = +(b.sellPrice - b.buyPrice).toFixed(2);
     return `<tr>
       <td><div class="row-flex">${makeArt(getItemArtKind(b.name))}<strong>${b.name}</strong></div></td>
       <td>${b.unit}</td>
-      <td><input type="number" id="bevBuy_${b.id}" value="${b.buyPrice}" step="0.01" style="width:90px;" /></td>
-      <td><input type="number" id="bevSell_${b.id}" value="${b.sellPrice}" step="0.01" style="width:90px;" /></td>
+      <td><input type="number" id="bevBuy_${b.id}" value="${b.buyPrice}" step="0.01" min="0" style="width:95px;" /></td>
+      <td><input type="number" id="bevSell_${b.id}" value="${b.sellPrice}" step="0.01" min="0" style="width:95px;" /></td>
       <td><strong>${unitProfit} ETB</strong></td>
       <td><button class="sm" onclick="updateBevPrice('${b.id}')">Olkaa'i</button></td>
     </tr>`;
@@ -1174,15 +1262,14 @@ function render() {
     `<tr><td>${s.time}</td><td>${s.itemName}</td><td>${s.buy}</td><td>${s.sell}</td><td>${s.profit}</td><td>${s.rem}</td></tr>`
   ).join("");
 
-  const bevStockSel = document.getElementById("bevStockItemSelect");
   const bevDeductSel = document.getElementById("bevDeductItemSelect");
-  bevStockSel.innerHTML = "";
-  bevDeductSel.innerHTML = "";
+  const bevDeductOpts = state.beverages.map(b =>
+    `<option value="${b.id}">${b.name} (${b.unit}) — Hafe: ${b.storeQty}</option>`
+  ).join("");
+  syncSelectOptions(bevDeductSel, bevDeductOpts, state.beverages[0] && state.beverages[0].id);
+  updateBevDeductHint();
 
   document.getElementById("bevStoreCardGrid").innerHTML = state.beverages.map(b => {
-    const opt = `<option value="${b.id}">${b.name} — Hafe: ${b.storeQty}</option>`;
-    bevStockSel.insertAdjacentHTML("beforeend", opt);
-    bevDeductSel.insertAdjacentHTML("beforeend", opt);
     const totalPieces = +(b.storeQty * b.packSize).toFixed(2);
     return `
       <div class="item-card">
@@ -1194,7 +1281,7 @@ function render() {
           </div>
         </div>
         <div>
-          <div class="item-qty">Hafe: ${b.storeQty}</div>
+          <div class="item-qty">Hafe: ${b.storeQty} ${b.packSize === 12 ? "darzini" : ""}</div>
           <div class="item-sub">Walitti: ${totalPieces} firoota</div>
         </div>
       </div>
@@ -1208,26 +1295,24 @@ function render() {
   const storeGrid = document.getElementById("mainStoreCardGrid");
   const ownerSel = document.getElementById("ownerItemSelect");
   const keeperSel = document.getElementById("keeperItemSelect");
-  ownerSel.innerHTML = "";
-  keeperSel.innerHTML = "";
+  const storeOpts = state.store.map(item =>
+    `<option value="${item.id}">${item.name} (${item.unit}) — Hafe: ${item.qty}</option>`
+  ).join("");
+  syncSelectOptions(ownerSel, storeOpts, state.store[0] && state.store[0].id);
+  syncSelectOptions(keeperSel, storeOpts, state.store[0] && state.store[0].id);
 
-  storeGrid.innerHTML = state.store.map(item => {
-    const opt = `<option value="${item.id}">${item.name} (${item.unit}) — Hafe: ${item.qty}</option>`;
-    ownerSel.insertAdjacentHTML("beforeend", opt);
-    keeperSel.insertAdjacentHTML("beforeend", opt);
-    return `
-      <div class="item-card">
-        <div class="item-top">
-          ${makeArt(getItemArtKind(item.name))}
-          <div>
-            <div class="item-title">#${item.id} ${item.name}</div>
-            <div class="item-sub">Safartuu: ${item.unit}</div>
-          </div>
+  storeGrid.innerHTML = state.store.map(item => `
+    <div class="item-card">
+      <div class="item-top">
+        ${makeArt(getItemArtKind(item.name))}
+        <div>
+          <div class="item-title">#${item.id} ${item.name}</div>
+          <div class="item-sub">Safartuu: ${item.unit}</div>
         </div>
-        <div class="item-qty">Hafe: ${item.qty}</div>
       </div>
-    `;
-  }).join("");
+      <div class="item-qty">Hafe: ${item.qty}</div>
+    </div>
+  `).join("");
 
   document.getElementById("deductionLogBody").innerHTML = state.deductions.map(d =>
     `<tr><td>${d.time}</td><td><strong>${d.venue}</strong></td><td>${d.itemName}</td><td>${d.qty} ${d.unit}</td></tr>`
@@ -1235,7 +1320,10 @@ function render() {
 }
 
 setInterval(() => {
-  if (state.currentRole) pullFromSheet(false);
+  const activeTag = document.activeElement && document.activeElement.tagName;
+  if (state.currentRole && activeTag !== "SELECT" && activeTag !== "INPUT") {
+    pullFromSheet(false);
+  }
 }, 5000);
 
 render();
