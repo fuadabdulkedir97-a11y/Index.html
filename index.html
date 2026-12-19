@@ -68,6 +68,26 @@
     .note { font-size: 12px; color: var(--muted); margin-top: 4px; }
     .row-flex { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; margin-top: 8px; }
+    #mainStoreCardGrid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+    }
+    #mainStoreCardGrid .mini-box {
+      padding: 7px 8px;
+      border-radius: 8px;
+    }
+    #mainStoreCardGrid .mini-box .lbl {
+      font-size: 10.5px;
+      line-height: 1.25;
+    }
+    #mainStoreCardGrid .mini-box strong {
+      font-size: 13px;
+    }
+    @media (min-width: 768px) {
+      #mainStoreCardGrid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
     .mini-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
     .mini-box .lbl { font-size: 11.5px; color: var(--muted); }
     .mini-box strong { font-size: 14.5px; color: var(--primary); }
@@ -347,7 +367,6 @@
     <div id="storeSection" class="card hidden">
       <div class="section-header">
         <h2>Kuusaa Guddaa (Main Store)</h2>
-        <input type="text" id="storeSearch" placeholder="Meeshaa barbaadi..." oninput="renderMainStore()" style="max-width:220px;" />
       </div>
       <div id="ownerStoreControls" class="hidden">
         <div class="row-flex">
@@ -383,7 +402,7 @@ const DEFAULT_ITEMS = [
   ["Shiboo","lakkoofsa/firoota"],["Isboonjii","lakkoofsa/firoota"],["Mixmixaa","kg"],["Lallaafaa Haayilaand","lakkoofsa/firoota"],["Max","lakkoofsa/firoota"],["Kinoo","lakkoofsa/firoota"],
   ["Laargoo","litira"],["Peestaalii gurraacha","kg"],["Halluu diimaa","lakkoofsa/firoota"],["Halluu keelloo","lakkoofsa/firoota"],["Saamunaa","lakkoofsa/firoota"],["Soogidda","lakkoofsa/firoota"],
   ["Peestaalii adii","kg"],["Daakuu","kg"],["Sooyaa","lakkoofsa/firoota"],["Buna maashinii","kg, lakkoofsa/firoota"],["Tikeetii","lakkoofsa/firoota"],["Lawuza caatii","kg"],
-  ["Lawuza maashinii","lakkoofsa/firoota"],["Iskiriibtoo","lakkoofsa/firoota"],["Atara kikii","kg"],["Ajaaksii","lakkoofsa/firoota"],["Istiknii","lakkoofsa/firoota"],["Hanqaaquu","lakkoofsa/firoota"],
+  ["Lawuza maashinii","kg"],["Iskiriibtoo","lakkoofsa/firoota"],["Atara kikii","kg"],["Ajaaksii","lakkoofsa/firoota"],["Istiknii","lakkoofsa/firoota"],["Hanqaaquu","lakkoofsa/firoota"],
   ["Shiroo","kg"],["Paawudarii","lakkoofsa/firoota"],["Timaatima","kg"],["Shunkurtii","kg"],["Qaariyaa","kg"],["Qullubbii adii","kg"],
   ["Karoota","kg"],["Raafuu maraa","lakkoofsa/firoota"],["Raafuu gurraacha","gatii"],["Qayisiri","lakkoofsa/firoota"],["Avokaadoo","kg"]
 ];
@@ -430,9 +449,9 @@ function hydrateState(raw) {
   return s;
 }
 
-let state = hydrateState(JSON.parse(localStorage.getItem("hamiltan_sync_v9") || "null"));
+let state = hydrateState(JSON.parse(localStorage.getItem("hamiltan_sync_v14") || "null"));
 let isPollingPaused = false;
-let lastSeenNotifId = Number(localStorage.getItem("hamiltan_last_notif_id_v9") || "0");
+let lastSeenNotifId = Number(localStorage.getItem("hamiltan_last_notif_id_v14") || "0");
 
 function formatCratePieces(pieces) {
   const total = Math.max(0, Math.round(Number(pieces) || 0));
@@ -482,7 +501,7 @@ function addAlert(title, message) {
   state.notifications.unshift(entry);
   state.notifications = state.notifications.slice(0, 25);
   lastSeenNotifId = entry.id;
-  localStorage.setItem("hamiltan_last_notif_id_v9", String(lastSeenNotifId));
+  localStorage.setItem("hamiltan_last_notif_id_v14", String(lastSeenNotifId));
   showToast(title, message, "info");
 }
 
@@ -504,10 +523,10 @@ function checkIncomingOwnerAlerts() {
     try { new Notification(latest.title, { body: latest.message }); } catch {}
   }
   unread.forEach(n => { lastSeenNotifId = Math.max(lastSeenNotifId, n.id); });
-  localStorage.setItem("hamiltan_last_notif_id_v9", String(lastSeenNotifId));
+  localStorage.setItem("hamiltan_last_notif_id_v14", String(lastSeenNotifId));
 }
 
-function saveLocal() { localStorage.setItem("hamiltan_sync_v9", JSON.stringify(state)); }
+function saveLocal() { localStorage.setItem("hamiltan_sync_v14", JSON.stringify(state)); }
 function setSyncMsg(m) {
   ["syncStatus", "loginSyncStatus"].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = m; });
 }
@@ -563,7 +582,7 @@ function resetTestData() {
   fresh.currentRole = "owner";
   state = fresh;
   lastSeenNotifId = 0;
-  localStorage.setItem("hamiltan_last_notif_id_v9", "0");
+  localStorage.setItem("hamiltan_last_notif_id_v14", "0");
   saveLocal();
   render();
   pushToSheet();
@@ -776,10 +795,8 @@ function saveWeeklyHistory() {
 }
 
 function renderMainStore() {
-  const q = (document.getElementById("storeSearch")?.value || "").toLowerCase();
-  const list = state.store.filter(i => i.name.toLowerCase().includes(q));
-  document.getElementById("mainStoreCardGrid").innerHTML = list.map(i =>
-    `<div class="mini-box"><div class="lbl">#${i.id} ${i.name} (${i.unit})</div><strong>${i.qty}</strong></div>`
+  document.getElementById("mainStoreCardGrid").innerHTML = state.store.map(i =>
+    `<div class="mini-box"><div class="lbl">#${i.id} ${i.name}</div><strong>${i.qty}</strong><div class="note" style="margin:0;font-size:10px;">${i.unit}</div></div>`
   ).join("");
 }
 
