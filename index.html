@@ -48,35 +48,72 @@
     summary { cursor: pointer; font-weight: 700; color: var(--primary); font-size: 13.5px; }
     .notif-item { padding: 8px 12px; border-radius: 8px; background: #f0fdf4; border-left: 4px solid var(--primary-light); margin-bottom: 6px; font-size: 12.5px; }
 
+    /* Center Modal Notification */
+    #toastBackdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 9998;
+      display: none;
+    }
+    #toastBackdrop.active { display: block; }
+
     #toastContainer {
       position: fixed;
-      top: 16px;
-      right: 16px;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
       z-index: 9999;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      max-width: 350px;
+      gap: 12px;
+      width: min(92vw, 390px);
+      pointer-events: none;
     }
     .toast {
+      pointer-events: auto;
       background: linear-gradient(135deg, #065f46, #1b4332);
       color: #fff;
-      padding: 12px 15px;
-      border-radius: 12px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.22);
-      font-size: 13px;
-      border-left: 5px solid #34d399;
+      padding: 18px 20px;
+      border-radius: 16px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+      font-size: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      text-align: center;
+      animation: popIn 0.22s ease;
     }
-    .toast.info { background: linear-gradient(135deg, #1e40af, #2b6cb0); border-left-color: #93c5fd; }
-    .toast strong { display: block; margin-bottom: 2px; }
+    .toast.info {
+      background: linear-gradient(135deg, #1e3a8a, #2b6cb0);
+    }
+    .toast strong {
+      display: block;
+      font-size: 16px;
+      margin-bottom: 6px;
+    }
+    .toast .toast-actions {
+      margin-top: 12px;
+      display: flex;
+      justify-content: center;
+    }
+    .toast button {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      padding: 6px 18px;
+      font-size: 12.5px;
+    }
+    @keyframes popIn {
+      from { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
   </style>
 </head>
 <body>
+<div id="toastBackdrop" onclick="clearToasts()"></div>
 <div id="toastContainer"></div>
 
 <header>
   <h1>Restauranti Hamiltan & Mana Jimaa</h1>
-  <div class="sub">1-Line Owner Summary • Bottle Soft Drink (Saaxinii) • Live Alerts</div>
+  <div class="sub">1-Line Owner Summary • Beverage Store Financials • Bottle Soft Drink (Saaxinii) • Center Alerts</div>
 </header>
 
 <div class="container">
@@ -124,7 +161,7 @@
         <thead>
           <tr>
             <th>Kutaalee / Role</th>
-            <th>Gurgurame</th>
+            <th>Gurgurame / Ba'e</th>
             <th>Hafe</th>
             <th>Bittaa (ETB)</th>
             <th>Gurgurtaa (ETB)</th>
@@ -341,9 +378,9 @@ function hydrateState(raw) {
   return s;
 }
 
-let state = hydrateState(JSON.parse(localStorage.getItem("hamiltan_sync_v5") || "null"));
+let state = hydrateState(JSON.parse(localStorage.getItem("hamiltan_sync_v7") || "null"));
 let isPollingPaused = false;
-let lastSeenNotifId = Number(localStorage.getItem("hamiltan_last_notif_id_v5") || "0");
+let lastSeenNotifId = Number(localStorage.getItem("hamiltan_last_notif_id_v7") || "0");
 
 function formatCratePieces(pieces) {
   const total = Math.max(0, Math.round(Number(pieces) || 0));
@@ -352,14 +389,32 @@ function formatCratePieces(pieces) {
   return `${crates} saaxinii + ${rem} firoota (${total})`;
 }
 
+function syncToastBackdrop() {
+  const box = document.getElementById("toastContainer");
+  const backdrop = document.getElementById("toastBackdrop");
+  if (!box || !backdrop) return;
+  backdrop.classList.toggle("active", box.children.length > 0);
+}
+
+function clearToasts() {
+  const box = document.getElementById("toastContainer");
+  if (box) box.innerHTML = "";
+  syncToastBackdrop();
+}
+
 function showToast(title, message, type = "success") {
   const box = document.getElementById("toastContainer");
   if (!box) return;
+  box.innerHTML = "";
   const el = document.createElement("div");
   el.className = `toast ${type === "info" ? "info" : ""}`;
-  el.innerHTML = `<strong>${title}</strong>${message}`;
+  el.innerHTML = `<strong>${title}</strong><div>${message}</div><div class="toast-actions"><button onclick="clearToasts()">Tole / OK</button></div>`;
   box.appendChild(el);
-  setTimeout(() => { el.remove(); }, 6000);
+  syncToastBackdrop();
+  setTimeout(() => {
+    if (el.parentNode) el.remove();
+    syncToastBackdrop();
+  }, 7000);
 }
 
 function requestNotifPermission() {
@@ -375,7 +430,7 @@ function addAlert(title, message) {
   state.notifications.unshift(entry);
   state.notifications = state.notifications.slice(0, 25);
   lastSeenNotifId = entry.id;
-  localStorage.setItem("hamiltan_last_notif_id_v5", String(lastSeenNotifId));
+  localStorage.setItem("hamiltan_last_notif_id_v7", String(lastSeenNotifId));
   showToast(title, message, "info");
 }
 
@@ -391,17 +446,16 @@ function checkIncomingOwnerAlerts() {
   if (state.currentRole !== "owner" || !state.notifications.length) return;
   const unread = state.notifications.filter(n => n.id > lastSeenNotifId).reverse();
   if (!unread.length) return;
-  unread.forEach(n => {
-    showToast(n.title, `${n.message} (${n.time})`, "info");
-    if ("Notification" in window && Notification.permission === "granted") {
-      try { new Notification(n.title, { body: n.message }); } catch {}
-    }
-    lastSeenNotifId = Math.max(lastSeenNotifId, n.id);
-  });
-  localStorage.setItem("hamiltan_last_notif_id_v5", String(lastSeenNotifId));
+  const latest = unread[unread.length - 1];
+  showToast(latest.title, `${latest.message} (${latest.time})`, "info");
+  if ("Notification" in window && Notification.permission === "granted") {
+    try { new Notification(latest.title, { body: latest.message }); } catch {}
+  }
+  unread.forEach(n => { lastSeenNotifId = Math.max(lastSeenNotifId, n.id); });
+  localStorage.setItem("hamiltan_last_notif_id_v7", String(lastSeenNotifId));
 }
 
-function saveLocal() { localStorage.setItem("hamiltan_sync_v5", JSON.stringify(state)); }
+function saveLocal() { localStorage.setItem("hamiltan_sync_v7", JSON.stringify(state)); }
 function setSyncMsg(m) {
   ["syncStatus", "loginSyncStatus"].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = m; });
 }
@@ -457,7 +511,7 @@ function resetTestData() {
   fresh.currentRole = "owner";
   state = fresh;
   lastSeenNotifId = 0;
-  localStorage.setItem("hamiltan_last_notif_id_v5", "0");
+  localStorage.setItem("hamiltan_last_notif_id_v7", "0");
   saveLocal();
   render();
   pushToSheet();
@@ -581,6 +635,7 @@ function bevKeeperRestock() {
   const qty = parseFloat(document.getElementById("bevAddQty").value) || 0;
   if (!b || qty <= 0) return;
   b.storeQty = +(b.storeQty + qty).toFixed(2);
+  state.bevStoreSummary.remaining = +state.beverages.reduce((s, x) => s + x.storeQty, 0).toFixed(2);
   document.getElementById("bevAddQty").value = "";
   addAlert("Owner — Kuusaa Bishaanii/Lallaafaa", `${b.name}: +${qty} (${b.unit})`);
   render(); pushToSheet();
@@ -597,11 +652,24 @@ function bevKeeperDeduct() {
   }
   b.storeQty = +(b.storeQty - qty).toFixed(2);
   const pieces = +(qty * b.packSize).toFixed(2);
+  const unitSell = target === "Hamiltan" ? (b.hamiltanSell || 0) : (b.jimaaSell || 0);
+  const buyValue = +(pieces * (b.buyPrice || 0)).toFixed(2);
+  const sellValue = +(pieces * unitSell).toFixed(2);
+  const profitValue = +(sellValue - buyValue).toFixed(2);
+
   if (target === "Hamiltan") b.hamiltanQty = +(b.hamiltanQty + pieces).toFixed(2);
   else b.jimaaQty = +(b.jimaaQty + pieces).toFixed(2);
+
   state.bevStoreSummary.outCount = +(state.bevStoreSummary.outCount + pieces).toFixed(2);
-  state.bevStoreSummary.remaining = state.beverages.reduce((s, x) => s + x.storeQty, 0);
-  addAlert("Beverage Store — Ba'ii", `${b.name} (${qty} ${b.packSize===24?'saaxinii':'firoota'}) gara ${target}`);
+  state.bevStoreSummary.remaining = +state.beverages.reduce((s, x) => s + x.storeQty, 0).toFixed(2);
+  state.bevStoreSummary.buyTotal = +((state.bevStoreSummary.buyTotal || 0) + buyValue).toFixed(2);
+  state.bevStoreSummary.sellTotal = +((state.bevStoreSummary.sellTotal || 0) + sellValue).toFixed(2);
+  state.bevStoreSummary.profit = +((state.bevStoreSummary.profit || 0) + profitValue).toFixed(2);
+
+  addAlert(
+    "Beverage Store — Ba'ii",
+    `${b.name} (${qty} ${b.packSize === 24 ? 'saaxinii' : 'firoota'}) gara ${target} | Bittaa: ${buyValue} | Gurgurtaa: ${sellValue} | Bu'aa: ${profitValue} ETB`
+  );
   document.getElementById("bevDeductQty").value = "";
   render(); pushToSheet();
 }
@@ -635,16 +703,22 @@ function saveWeeklyHistory() {
   if (state.currentRole !== "owner") return;
   const k = state.khat.dailySummary;
   const h = state.hamiltanSummary;
+  const bs = state.bevStoreSummary;
+  const totalBuy = +(k.buyTotal + h.buyTotal + (bs.buyTotal || 0)).toFixed(2);
+  const totalSell = +(k.sellTotal + h.sellTotal + (bs.sellTotal || 0)).toFixed(2);
+  const totalProfit = +(k.profit + h.profit + (bs.profit || 0)).toFixed(2);
+
   state.khat.weeklyHistory.unshift({
     savedAt: new Date().toLocaleString(),
     khatSold: state.khat.sold,
-    buyTotal: +(k.buyTotal + h.buyTotal).toFixed(2),
-    sellTotal: +(k.sellTotal + h.sellTotal).toFixed(2),
-    profit: +(k.profit + h.profit).toFixed(2)
+    buyTotal: totalBuy,
+    sellTotal: totalSell,
+    profit: totalProfit
   });
   state.khat.sold = 0;
   state.khat.dailySummary = { sold: 0, remaining: state.khat.remaining, buyTotal: 0, sellTotal: 0, profit: 0, note: "Reset" };
   state.hamiltanSummary = { sold: 0, remaining: state.beverages.reduce((s, b) => s + b.hamiltanQty, 0), buyTotal: 0, sellTotal: 0, profit: 0, note: "Reset" };
+  state.bevStoreSummary = { outCount: 0, remaining: state.beverages.reduce((s, b) => s + b.storeQty, 0), buyTotal: 0, sellTotal: 0, profit: 0 };
   addAlert("Weekly History", "Galmeen torbanii olkaa'ameera.");
   render(); pushToSheet();
 }
@@ -693,14 +767,16 @@ function render() {
   const h = state.hamiltanSummary;
   const bs = state.bevStoreSummary;
   const ms = state.mainStoreSummary;
-  const totalProfit = +(k.profit + h.profit).toFixed(2);
+  const totalBuy = +(k.buyTotal + h.buyTotal + (bs.buyTotal || 0)).toFixed(2);
+  const totalSell = +(k.sellTotal + h.sellTotal + (bs.sellTotal || 0)).toFixed(2);
+  const totalProfit = +(k.profit + h.profit + (bs.profit || 0)).toFixed(2);
 
   document.getElementById("ownerOneLineBody").innerHTML = `
     <tr><td>Mana Jimaa (Caatii/1L/2L/Plastic)</td><td>${k.sold}</td><td>${k.remaining}</td><td>${k.buyTotal}</td><td>${k.sellTotal}</td><td><strong>${k.profit} ETB</strong></td></tr>
     <tr><td>Hamiltan Cashier</td><td>${h.sold}</td><td>${h.remaining}</td><td>${h.buyTotal}</td><td>${h.sellTotal}</td><td><strong>${h.profit} ETB</strong></td></tr>
-    <tr><td>Beverage Store</td><td>${bs.outCount}</td><td>${state.beverages.reduce((s,b)=>s+b.storeQty,0)}</td><td>-</td><td>-</td><td>-</td></tr>
-    <tr><td>Main Store</td><td>${ms.outCount}</td><td>${state.store.reduce((s,i)=>s+i.qty,0)}</td><td>-</td><td>-</td><td>-</td></tr>
-    <tr><td><strong>Grand Total (Bu'aa)</strong></td><td colspan="4"></td><td><strong>${totalProfit} ETB</strong></td></tr>
+    <tr><td>Beverage Store (Ba'ii)</td><td>${bs.outCount}</td><td>${+state.beverages.reduce((s,b)=>s+b.storeQty,0).toFixed(2)}</td><td>${bs.buyTotal || 0}</td><td>${bs.sellTotal || 0}</td><td><strong>${bs.profit || 0} ETB</strong></td></tr>
+    <tr><td>Main Store</td><td>${ms.outCount}</td><td>${+state.store.reduce((s,i)=>s+i.qty,0).toFixed(2)}</td><td>-</td><td>-</td><td>-</td></tr>
+    <tr><td><strong>Grand Total (Waligalaa)</strong></td><td>-</td><td>-</td><td><strong>${totalBuy}</strong></td><td><strong>${totalSell}</strong></td><td><strong>${totalProfit} ETB</strong></td></tr>
   `;
 
   document.getElementById("ownerBevPriceBody").innerHTML = state.beverages.map(b => `
