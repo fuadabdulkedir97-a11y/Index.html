@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Restauranti Hamiltan & Mana Jimaa</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#1b4332" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231b4332'/%3E%3Cpath d='M18 40C18 25 27 17 44 15C42 30 33 40 18 40Z' fill='%2352b788'/%3E%3Ctext x='32' y='40' text-anchor='middle' fill='%23ffffff' font-family='Arial,sans-serif' font-size='18' font-weight='bold'%3EH%3C/text%3E%3C/svg%3E" />
   <style>
     :root {
@@ -428,9 +430,9 @@ function hydrateState(raw) {
   return s;
 }
 
-let state = hydrateState(JSON.parse(localStorage.getItem("hamiltan_sync_v8") || "null"));
+let state = hydrateState(JSON.parse(localStorage.getItem("hamiltan_sync_v9") || "null"));
 let isPollingPaused = false;
-let lastSeenNotifId = Number(localStorage.getItem("hamiltan_last_notif_id_v8") || "0");
+let lastSeenNotifId = Number(localStorage.getItem("hamiltan_last_notif_id_v9") || "0");
 
 function formatCratePieces(pieces) {
   const total = Math.max(0, Math.round(Number(pieces) || 0));
@@ -480,7 +482,7 @@ function addAlert(title, message) {
   state.notifications.unshift(entry);
   state.notifications = state.notifications.slice(0, 25);
   lastSeenNotifId = entry.id;
-  localStorage.setItem("hamiltan_last_notif_id_v8", String(lastSeenNotifId));
+  localStorage.setItem("hamiltan_last_notif_id_v9", String(lastSeenNotifId));
   showToast(title, message, "info");
 }
 
@@ -502,10 +504,10 @@ function checkIncomingOwnerAlerts() {
     try { new Notification(latest.title, { body: latest.message }); } catch {}
   }
   unread.forEach(n => { lastSeenNotifId = Math.max(lastSeenNotifId, n.id); });
-  localStorage.setItem("hamiltan_last_notif_id_v8", String(lastSeenNotifId));
+  localStorage.setItem("hamiltan_last_notif_id_v9", String(lastSeenNotifId));
 }
 
-function saveLocal() { localStorage.setItem("hamiltan_sync_v8", JSON.stringify(state)); }
+function saveLocal() { localStorage.setItem("hamiltan_sync_v9", JSON.stringify(state)); }
 function setSyncMsg(m) {
   ["syncStatus", "loginSyncStatus"].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = m; });
 }
@@ -561,7 +563,7 @@ function resetTestData() {
   fresh.currentRole = "owner";
   state = fresh;
   lastSeenNotifId = 0;
-  localStorage.setItem("hamiltan_last_notif_id_v8", "0");
+  localStorage.setItem("hamiltan_last_notif_id_v9", "0");
   saveLocal();
   render();
   pushToSheet();
