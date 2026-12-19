@@ -52,7 +52,7 @@
     header .sub { font-size: 12.5px; opacity: 0.92; text-align: left; }
     .container { max-width: 1120px; margin: 16px auto 32px auto; padding: 0 14px; }
     .card { background: var(--card); border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06); border: 1px solid var(--border); }
-    .section-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .section-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
     .section-header h2 { margin: 0; font-size: 17px; color: var(--primary); }
     input, select { padding: 9px 11px; margin: 3px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 13.5px; background: #f8fafc; }
     button { padding: 9px 14px; margin: 3px; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; font-size: 13px; background: linear-gradient(135deg, var(--primary-light), var(--primary)); color: #fff; }
@@ -95,6 +95,9 @@
     details { margin-top: 10px; background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
     summary { cursor: pointer; font-weight: 700; color: var(--primary); font-size: 13.5px; }
     .notif-item { padding: 8px 12px; border-radius: 8px; background: #f0fdf4; border-left: 4px solid var(--primary-light); margin-bottom: 6px; font-size: 12.5px; }
+    .expense-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px; background: #fff; margin-top: 6px; font-size: 12.5px; }
+    .expense-box { margin-top: 12px; padding: 12px; border-radius: 10px; background: #fff7ed; border: 1px solid #fed7aa; }
+    .expense-box h3 { margin: 0 0 6px 0; font-size: 14px; color: var(--warn); }
 
     /* Center Modal Notification */
     #toastBackdrop {
@@ -172,7 +175,7 @@
     </div>
     <div>
       <h1>Restauranti Hamiltan &amp; Mana Jimaa</h1>
-      <div class="sub">1-Line Owner Summary • Beverage Store Financials • Bottle Soft Drink (Saaxinii) • Center Alerts</div>
+      <div class="sub">1-Line Owner Summary • Fixed &amp; Tasaa Expenses • Item Breakdown • Center Alerts</div>
     </div>
   </div>
 </header>
@@ -237,11 +240,46 @@
             <th>Hafe</th>
             <th>Bittaa (ETB)</th>
             <th>Gurgurtaa (ETB)</th>
-            <th>Bu'aa Guyyaa</th>
+            <th>Bu'aa / Baasii</th>
           </tr>
         </thead>
         <tbody id="ownerOneLineBody"></tbody>
       </table>
+
+      <!-- ITEM-BY-ITEM BREAKDOWN FOR MANA JIMAA -->
+      <details open style="margin-top:12px;">
+        <summary>Bal'ina Mana Jimaa (Caatii, Max, Lawuza, Bishaan 1L/2L, Lallaafaa Plastic — Kophaa)</summary>
+        <table>
+          <thead>
+            <tr>
+              <th>Meeshaa</th>
+              <th>Gurgurame</th>
+              <th>Hafe</th>
+              <th>Bittaa (ETB)</th>
+              <th>Gurgurtaa (ETB)</th>
+              <th>Bu'aa (ETB)</th>
+            </tr>
+          </thead>
+          <tbody id="jimaaBreakdownBody"></tbody>
+        </table>
+      </details>
+
+      <!-- FIXED EXPENSES (BAASII DHAABBATAA) -->
+      <details open style="margin-top:12px;">
+        <summary>Baasii Dhaabbataa Mana Jimaa (Ibsaa, Bishaan, Wi-Fi, Kiraa...)</summary>
+        <div class="row-flex" style="margin-top:10px;">
+          <input type="text" id="fixedExpName" placeholder="Maqaa baasii (fkn: Ibsaa, Wi-Fi)" />
+          <input type="number" id="fixedExpAmount" placeholder="Hamma (ETB)" min="0" step="0.01" />
+          <button onclick="addFixedExpense()">Baasii Dhaabbataa Dabali</button>
+        </div>
+        <div id="fixedExpensesList"></div>
+      </details>
+
+      <!-- TASAA EXPENSES VIEW (OWNER) -->
+      <details style="margin-top:12px;">
+        <summary>Galmee Basii Tasaa (Mana Jimaa)</summary>
+        <div id="ownerTasaaList"><div class="note">Basii Tasaa galmaa'e hin jiru.</div></div>
+      </details>
 
       <details open>
         <summary>Gatii Bishaanii, Lallaafaa (Plastic &amp; Bottle), Caatii &amp; Store Setup (Owner)</summary>
@@ -277,7 +315,7 @@
         <details style="margin-top:10px;">
           <summary>Galmee Torbanii (Weekly History)</summary>
           <table>
-            <thead><tr><th>Guyyaa</th><th>Caatii</th><th>Bittaa</th><th>Gurgurtaa</th><th>Bu'aa</th></tr></thead>
+            <thead><tr><th>Guyyaa</th><th>Caatii</th><th>Bittaa</th><th>Gurgurtaa</th><th>Bu'aa Qulqulluu</th></tr></thead>
             <tbody id="weeklyHistoryBody"></tbody>
           </table>
         </details>
@@ -301,6 +339,18 @@
           <input type="number" id="eod_water_2" placeholder="Bishaan 2L gurgurame" min="0" step="1" />
           <input type="number" id="eod_soft_mixed" placeholder="Lallaafaa Plastic gurgurame" min="0" step="1" />
           <button onclick="submitSellerEndOfDay()">Gurgurtaa Guyyaa Galchi</button>
+        </div>
+
+        <!-- BASII TASAA FORM (SELLER) -->
+        <div class="expense-box">
+          <h3>Basii Tasaa (Baasii Hatattamaa Guyyaa)</h3>
+          <div class="note">Maallaqa gurgurtaa irraa yeroodhaaf ba'e (fkn: plastika, geejjiba, tajaajila).</div>
+          <div class="row-flex" style="margin-top:6px;">
+            <input type="text" id="tasaaReason" placeholder="Sababa baasii (fkn: Takisii)" />
+            <input type="number" id="tasaaAmount" placeholder="Hamma (ETB)" min="0" step="0.01" />
+            <button class="warn" onclick="submitTasaaExpense()">Basii Tasaa Galchi</button>
+          </div>
+          <div id="sellerTasaaList"></div>
         </div>
       </div>
       <div id="sellerLastSummary" class="sync-bar hidden"></div>
@@ -415,16 +465,29 @@ const DEFAULT_BEVERAGES = [
   { id: "soft_bottle", name: "Lallaafaa Xarmuusii (Bottle)",   unit: "saaxinii (24)", packSize: 24, storeQty: 0, buyPrice: 0, hamiltanSell: 0, jimaaSell: 0, hamiltanQty: 0, jimaaQty: 0 }
 ];
 
+function createDefaultBreakdown() {
+  return {
+    khat:    { sold: 0, buy: 0, sell: 0, profit: 0 },
+    max:     { sold: 0, buy: 0, sell: 0, profit: 0 },
+    lawuza:  { sold: 0, buy: 0, sell: 0, profit: 0 },
+    water:   { sold: 0, buy: 0, sell: 0, profit: 0 },
+    plastic: { sold: 0, buy: 0, sell: 0, profit: 0 }
+  };
+}
+
 function createDefaultState() {
   return {
     currentRole: null,
     updatedAt: 0,
     notifications: [],
+    fixedExpenses: [],
+    tasaaExpenses: [],
     khat: {
       remaining: 0, sold: 0, buyPrice: 0, sellPrice: 120,
       maxStock: 0, maxSold: 0, maxBuy: 0, maxSell: 0,
       lawuzaStock: 0, lawuzaSold: 0, lawuzaBuy: 0, lawuzaSell: 0,
       dailySummary: { sold: 0, remaining: 0, buyTotal: 0, sellTotal: 0, profit: 0, note: "" },
+      itemBreakdown: createDefaultBreakdown(),
       weeklyHistory: []
     },
     hamiltanSummary: { sold: 0, remaining: 0, buyTotal: 0, sellTotal: 0, profit: 0, note: "" },
@@ -439,7 +502,18 @@ function hydrateState(raw) {
   const def = createDefaultState();
   const s = { ...def, ...(raw || {}) };
   s.notifications = Array.isArray(raw?.notifications) ? raw.notifications.slice(0, 25) : [];
-  s.khat = { ...def.khat, ...(raw?.khat || {}), dailySummary: { ...def.khat.dailySummary, ...(raw?.khat?.dailySummary || {}) } };
+  s.fixedExpenses = Array.isArray(raw?.fixedExpenses) ? raw.fixedExpenses : [];
+  s.tasaaExpenses = Array.isArray(raw?.tasaaExpenses) ? raw.tasaaExpenses : [];
+  const defBd = createDefaultBreakdown();
+  const rawBd = raw?.khat?.itemBreakdown || {};
+  const mergedBd = {};
+  Object.keys(defBd).forEach(k => { mergedBd[k] = { ...defBd[k], ...(rawBd[k] || {}) }; });
+  s.khat = {
+    ...def.khat,
+    ...(raw?.khat || {}),
+    dailySummary: { ...def.khat.dailySummary, ...(raw?.khat?.dailySummary || {}) },
+    itemBreakdown: mergedBd
+  };
   s.hamiltanSummary = { ...def.hamiltanSummary, ...(raw?.hamiltanSummary || {}) };
   s.bevStoreSummary = { ...def.bevStoreSummary, ...(raw?.bevStoreSummary || {}) };
   s.mainStoreSummary = { ...def.mainStoreSummary, ...(raw?.mainStoreSummary || {}) };
@@ -449,15 +523,23 @@ function hydrateState(raw) {
   return s;
 }
 
-let state = hydrateState(JSON.parse(localStorage.getItem("hamiltan_sync_v14") || "null"));
+let state = hydrateState(JSON.parse(localStorage.getItem("hamiltan_sync_v15") || "null"));
 let isPollingPaused = false;
-let lastSeenNotifId = Number(localStorage.getItem("hamiltan_last_notif_id_v14") || "0");
+let lastSeenNotifId = Number(localStorage.getItem("hamiltan_last_notif_id_v15") || "0");
 
 function formatCratePieces(pieces) {
   const total = Math.max(0, Math.round(Number(pieces) || 0));
   const crates = Math.floor(total / 24);
   const rem = total % 24;
   return `${crates} saaxinii + ${rem} firoota (${total})`;
+}
+
+function getFixedTotal() {
+  return +(state.fixedExpenses || []).reduce((s, e) => s + (Number(e.amount) || 0), 0).toFixed(2);
+}
+
+function getTasaaTotal() {
+  return +(state.tasaaExpenses || []).reduce((s, e) => s + (Number(e.amount) || 0), 0).toFixed(2);
 }
 
 function syncToastBackdrop() {
@@ -501,7 +583,7 @@ function addAlert(title, message) {
   state.notifications.unshift(entry);
   state.notifications = state.notifications.slice(0, 25);
   lastSeenNotifId = entry.id;
-  localStorage.setItem("hamiltan_last_notif_id_v14", String(lastSeenNotifId));
+  localStorage.setItem("hamiltan_last_notif_id_v15", String(lastSeenNotifId));
   showToast(title, message, "info");
 }
 
@@ -523,10 +605,10 @@ function checkIncomingOwnerAlerts() {
     try { new Notification(latest.title, { body: latest.message }); } catch {}
   }
   unread.forEach(n => { lastSeenNotifId = Math.max(lastSeenNotifId, n.id); });
-  localStorage.setItem("hamiltan_last_notif_id_v14", String(lastSeenNotifId));
+  localStorage.setItem("hamiltan_last_notif_id_v15", String(lastSeenNotifId));
 }
 
-function saveLocal() { localStorage.setItem("hamiltan_sync_v14", JSON.stringify(state)); }
+function saveLocal() { localStorage.setItem("hamiltan_sync_v15", JSON.stringify(state)); }
 function setSyncMsg(m) {
   ["syncStatus", "loginSyncStatus"].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = m; });
 }
@@ -582,11 +664,42 @@ function resetTestData() {
   fresh.currentRole = "owner";
   state = fresh;
   lastSeenNotifId = 0;
-  localStorage.setItem("hamiltan_last_notif_id_v14", "0");
+  localStorage.setItem("hamiltan_last_notif_id_v15", "0");
   saveLocal();
   render();
   pushToSheet();
   showToast("Reset Milkaa'eera", "Daataan qormaataa hundi gara zeerootti deebi'eera.");
+}
+
+function addFixedExpense() {
+  if (state.currentRole !== "owner") return;
+  const name = document.getElementById("fixedExpName").value.trim();
+  const amount = parseFloat(document.getElementById("fixedExpAmount").value);
+  if (!name || isNaN(amount) || amount <= 0) return alert("Maqaa fi hamma baasii sirrii galchi!");
+  state.fixedExpenses.unshift({ id: Date.now(), name, amount: +amount.toFixed(2) });
+  document.getElementById("fixedExpName").value = "";
+  document.getElementById("fixedExpAmount").value = "";
+  addAlert("Owner — Baasii Dhaabbataa", `${name}: ${amount.toFixed(2)} ETB dabalameera.`);
+  render(); pushToSheet();
+}
+
+function removeFixedExpense(id) {
+  if (state.currentRole !== "owner") return;
+  state.fixedExpenses = state.fixedExpenses.filter(e => e.id !== id);
+  render(); pushToSheet();
+}
+
+function submitTasaaExpense() {
+  if (state.currentRole !== "seller") return;
+  const reason = document.getElementById("tasaaReason").value.trim();
+  const amount = parseFloat(document.getElementById("tasaaAmount").value);
+  if (!reason || isNaN(amount) || amount <= 0) return alert("Sababa fi hamma Basii Tasaa galchi!");
+  const entry = { id: Date.now(), reason, amount: +amount.toFixed(2), time: new Date().toLocaleTimeString() };
+  state.tasaaExpenses.unshift(entry);
+  document.getElementById("tasaaReason").value = "";
+  document.getElementById("tasaaAmount").value = "";
+  addAlert("Mana Jimaa — Basii Tasaa", `${reason}: -${entry.amount} ETB (${entry.time})`);
+  render(); pushToSheet();
 }
 
 function addKhatStock() {
@@ -649,13 +762,39 @@ function submitSellerEndOfDay() {
   state.khat.lawuzaStock -= lawuzaSold; state.khat.lawuzaSold += lawuzaSold;
   b1.jimaaQty -= w1Sold; b2.jimaaQty -= w2Sold; bs.jimaaQty -= softSold;
 
-  const buyTotal = +(khatSold * state.khat.buyPrice + maxSold * state.khat.maxBuy + lawuzaSold * state.khat.lawuzaBuy + w1Sold * b1.buyPrice + w2Sold * b2.buyPrice + softSold * bs.buyPrice).toFixed(2);
-  const sellTotal = +(khatSold * state.khat.sellPrice + maxSold * state.khat.maxSell + lawuzaSold * state.khat.lawuzaSell + w1Sold * b1.jimaaSell + w2Sold * b2.jimaaSell + softSold * bs.jimaaSell).toFixed(2);
+  // Separate item calculations
+  const khatBuy = +(khatSold * state.khat.buyPrice).toFixed(2);
+  const khatSell = +(khatSold * state.khat.sellPrice).toFixed(2);
+  const maxBuy = +(maxSold * state.khat.maxBuy).toFixed(2);
+  const maxSell = +(maxSold * state.khat.maxSell).toFixed(2);
+  const lawuzaBuy = +(lawuzaSold * state.khat.lawuzaBuy).toFixed(2);
+  const lawuzaSell = +(lawuzaSold * state.khat.lawuzaSell).toFixed(2);
+  const waterBuy = +(w1Sold * b1.buyPrice + w2Sold * b2.buyPrice).toFixed(2);
+  const waterSell = +(w1Sold * b1.jimaaSell + w2Sold * b2.jimaaSell).toFixed(2);
+  const plasticBuy = +(softSold * bs.buyPrice).toFixed(2);
+  const plasticSell = +(softSold * bs.jimaaSell).toFixed(2);
+
+  const bd = state.khat.itemBreakdown;
+  bd.khat    = { sold: bd.khat.sold + khatSold, buy: +(bd.khat.buy + khatBuy).toFixed(2), sell: +(bd.khat.sell + khatSell).toFixed(2), profit: +(bd.khat.profit + (khatSell - khatBuy)).toFixed(2) };
+  bd.max     = { sold: bd.max.sold + maxSold, buy: +(bd.max.buy + maxBuy).toFixed(2), sell: +(bd.max.sell + maxSell).toFixed(2), profit: +(bd.max.profit + (maxSell - maxBuy)).toFixed(2) };
+  bd.lawuza  = { sold: bd.lawuza.sold + lawuzaSold, buy: +(bd.lawuza.buy + lawuzaBuy).toFixed(2), sell: +(bd.lawuza.sell + lawuzaSell).toFixed(2), profit: +(bd.lawuza.profit + (lawuzaSell - lawuzaBuy)).toFixed(2) };
+  bd.water   = { sold: bd.water.sold + w1Sold + w2Sold, buy: +(bd.water.buy + waterBuy).toFixed(2), sell: +(bd.water.sell + waterSell).toFixed(2), profit: +(bd.water.profit + (waterSell - waterBuy)).toFixed(2) };
+  bd.plastic = { sold: bd.plastic.sold + softSold, buy: +(bd.plastic.buy + plasticBuy).toFixed(2), sell: +(bd.plastic.sell + plasticSell).toFixed(2), profit: +(bd.plastic.profit + (plasticSell - plasticBuy)).toFixed(2) };
+
+  const buyTotal = +(khatBuy + maxBuy + lawuzaBuy + waterBuy + plasticBuy).toFixed(2);
+  const sellTotal = +(khatSell + maxSell + lawuzaSell + waterSell + plasticSell).toFixed(2);
   const soldCount = khatSold + maxSold + lawuzaSold + w1Sold + w2Sold + softSold;
   const remCount = state.khat.remaining + state.khat.maxStock + state.khat.lawuzaStock + b1.jimaaQty + b2.jimaaQty + bs.jimaaQty;
   const profit = +(sellTotal - buyTotal).toFixed(2);
 
-  state.khat.dailySummary = { sold: soldCount, remaining: remCount, buyTotal, sellTotal, profit, note: new Date().toLocaleTimeString() };
+  state.khat.dailySummary = {
+    sold: state.khat.dailySummary.sold + soldCount,
+    remaining: remCount,
+    buyTotal: +(state.khat.dailySummary.buyTotal + buyTotal).toFixed(2),
+    sellTotal: +(state.khat.dailySummary.sellTotal + sellTotal).toFixed(2),
+    profit: +(state.khat.dailySummary.profit + profit).toFixed(2),
+    note: new Date().toLocaleTimeString()
+  };
   addAlert("Mana Jimaa — Gurgurtaa Guyyaa", `Gurgurtaa: ${sellTotal} ETB | Bu'aa: ${profit} ETB`);
 
   ["eod_khat","eod_max","eod_lawuza","eod_water_1","eod_water_2","eod_soft_mixed"].forEach(id => document.getElementById(id).value = "");
@@ -775,22 +914,27 @@ function saveWeeklyHistory() {
   const k = state.khat.dailySummary;
   const h = state.hamiltanSummary;
   const bs = state.bevStoreSummary;
+  const fixedTotal = getFixedTotal();
+  const tasaaTotal = getTasaaTotal();
   const totalBuy = +(k.buyTotal + h.buyTotal + (bs.buyTotal || 0)).toFixed(2);
   const totalSell = +(k.sellTotal + h.sellTotal + (bs.sellTotal || 0)).toFixed(2);
-  const totalProfit = +(k.profit + h.profit + (bs.profit || 0)).toFixed(2);
+  const grossProfit = +(k.profit + h.profit + (bs.profit || 0)).toFixed(2);
+  const netProfit = +(grossProfit - fixedTotal - tasaaTotal).toFixed(2);
 
   state.khat.weeklyHistory.unshift({
     savedAt: new Date().toLocaleString(),
     khatSold: state.khat.sold,
     buyTotal: totalBuy,
     sellTotal: totalSell,
-    profit: totalProfit
+    profit: netProfit
   });
   state.khat.sold = 0;
+  state.khat.itemBreakdown = createDefaultBreakdown();
+  state.tasaaExpenses = [];
   state.khat.dailySummary = { sold: 0, remaining: state.khat.remaining, buyTotal: 0, sellTotal: 0, profit: 0, note: "Reset" };
   state.hamiltanSummary = { sold: 0, remaining: state.beverages.reduce((s, b) => s + b.hamiltanQty, 0), buyTotal: 0, sellTotal: 0, profit: 0, note: "Reset" };
   state.bevStoreSummary = { outCount: 0, remaining: state.beverages.reduce((s, b) => s + b.storeQty, 0), buyTotal: 0, sellTotal: 0, profit: 0 };
-  addAlert("Weekly History", "Galmeen torbanii olkaa'ameera.");
+  addAlert("Weekly History", "Galmeen torbanii olkaa'ameera (Basii Tasaa reset ta'eera).");
   render(); pushToSheet();
 }
 
@@ -836,17 +980,60 @@ function render() {
   const h = state.hamiltanSummary;
   const bs = state.bevStoreSummary;
   const ms = state.mainStoreSummary;
+  const fixedTotal = getFixedTotal();
+  const tasaaTotal = getTasaaTotal();
   const totalBuy = +(k.buyTotal + h.buyTotal + (bs.buyTotal || 0)).toFixed(2);
   const totalSell = +(k.sellTotal + h.sellTotal + (bs.sellTotal || 0)).toFixed(2);
-  const totalProfit = +(k.profit + h.profit + (bs.profit || 0)).toFixed(2);
+  const grossProfit = +(k.profit + h.profit + (bs.profit || 0)).toFixed(2);
+  const netProfit = +(grossProfit - fixedTotal - tasaaTotal).toFixed(2);
 
   document.getElementById("ownerOneLineBody").innerHTML = `
     <tr><td>Mana Jimaa (Caatii/1L/2L/Plastic)</td><td>${k.sold}</td><td>${k.remaining}</td><td>${k.buyTotal}</td><td>${k.sellTotal}</td><td><strong>${k.profit} ETB</strong></td></tr>
     <tr><td>Hamiltan Cashier</td><td>${h.sold}</td><td>${h.remaining}</td><td>${h.buyTotal}</td><td>${h.sellTotal}</td><td><strong>${h.profit} ETB</strong></td></tr>
     <tr><td>Beverage Store (Ba'ii)</td><td>${bs.outCount}</td><td>${+state.beverages.reduce((s,b)=>s+b.storeQty,0).toFixed(2)}</td><td>${bs.buyTotal || 0}</td><td>${bs.sellTotal || 0}</td><td><strong>${bs.profit || 0} ETB</strong></td></tr>
     <tr><td>Main Store</td><td>${ms.outCount}</td><td>${+state.store.reduce((s,i)=>s+i.qty,0).toFixed(2)}</td><td>-</td><td>-</td><td>-</td></tr>
-    <tr><td><strong>Grand Total (Waligalaa)</strong></td><td>-</td><td>-</td><td><strong>${totalBuy}</strong></td><td><strong>${totalSell}</strong></td><td><strong>${totalProfit} ETB</strong></td></tr>
+    <tr><td>Baasii Dhaabbataa (Fixed)</td><td>-</td><td>-</td><td>-</td><td>-</td><td style="color:var(--warn);"><strong>-${fixedTotal} ETB</strong></td></tr>
+    <tr><td>Basii Tasaa (Hatattamaa)</td><td>${state.tasaaExpenses.length}</td><td>-</td><td>-</td><td>-</td><td style="color:var(--danger);"><strong>-${tasaaTotal} ETB</strong></td></tr>
+    <tr><td><strong>Grand Total (Bu'aa Qulqulluu)</strong></td><td>-</td><td>-</td><td><strong>${totalBuy}</strong></td><td><strong>${totalSell}</strong></td><td><strong>${netProfit} ETB</strong></td></tr>
   `;
+
+  const b1 = state.beverages.find(x => x.id === "water_1");
+  const b2 = state.beverages.find(x => x.id === "water_2");
+  const bsSoft = state.beverages.find(x => x.id === "soft_mixed");
+  const bd = state.khat.itemBreakdown;
+
+  document.getElementById("jimaaBreakdownBody").innerHTML = `
+    <tr><td>Caatii</td><td>${bd.khat.sold}</td><td>${state.khat.remaining}</td><td>${bd.khat.buy}</td><td>${bd.khat.sell}</td><td><strong>${bd.khat.profit} ETB</strong></td></tr>
+    <tr><td>Max</td><td>${bd.max.sold}</td><td>${state.khat.maxStock}</td><td>${bd.max.buy}</td><td>${bd.max.sell}</td><td><strong>${bd.max.profit} ETB</strong></td></tr>
+    <tr><td>Lawuza</td><td>${bd.lawuza.sold}</td><td>${state.khat.lawuzaStock}</td><td>${bd.lawuza.buy}</td><td>${bd.lawuza.sell}</td><td><strong>${bd.lawuza.profit} ETB</strong></td></tr>
+    <tr><td>Bishaan (1L &amp; 2L)</td><td>${bd.water.sold}</td><td>${b1.jimaaQty} / ${b2.jimaaQty}</td><td>${bd.water.buy}</td><td>${bd.water.sell}</td><td><strong>${bd.water.profit} ETB</strong></td></tr>
+    <tr><td>Lallaafaa Plastic (Haayilaand)</td><td>${bd.plastic.sold}</td><td>${bsSoft.jimaaQty}</td><td>${bd.plastic.buy}</td><td>${bd.plastic.sell}</td><td><strong>${bd.plastic.profit} ETB</strong></td></tr>
+  `;
+
+  document.getElementById("fixedExpensesList").innerHTML = state.fixedExpenses.length
+    ? state.fixedExpenses.map(e => `
+        <div class="expense-row">
+          <span><strong>${e.name}</strong> — ${e.amount} ETB</span>
+          <button class="sm danger" onclick="removeFixedExpense(${e.id})">Haqi</button>
+        </div>
+      `).join("")
+    : `<div class="note">Baasiin dhaabbataa hin galmoofne.</div>`;
+
+  document.getElementById("ownerTasaaList").innerHTML = state.tasaaExpenses.length
+    ? state.tasaaExpenses.map(e => `
+        <div class="expense-row">
+          <span><strong>${e.reason}</strong> — <span style="color:var(--danger);">${e.amount} ETB</span> <span class="note">(${e.time})</span></span>
+        </div>
+      `).join("")
+    : `<div class="note">Basii Tasaa galmaa'e hin jiru.</div>`;
+
+  document.getElementById("sellerTasaaList").innerHTML = state.tasaaExpenses.length
+    ? state.tasaaExpenses.slice(0, 5).map(e => `
+        <div class="expense-row">
+          <span>${e.reason} — <strong>${e.amount} ETB</strong> <span class="note">(${e.time})</span></span>
+        </div>
+      `).join("")
+    : "";
 
   document.getElementById("ownerBevPriceBody").innerHTML = state.beverages.map(b => `
     <tr>
@@ -862,9 +1049,6 @@ function render() {
     `<tr><td>${w.savedAt}</td><td>${w.khatSold}</td><td>${w.buyTotal}</td><td>${w.sellTotal}</td><td><strong>${w.profit} ETB</strong></td></tr>`
   ).join("");
 
-  const b1 = state.beverages.find(x => x.id === "water_1");
-  const b2 = state.beverages.find(x => x.id === "water_2");
-  const bsSoft = state.beverages.find(x => x.id === "soft_mixed");
   document.getElementById("khatOpeningGrid").innerHTML = `
     <div class="mini-box"><div class="lbl">Caatii Hafe</div><strong>${state.khat.remaining}</strong></div>
     <div class="mini-box"><div class="lbl">Max Hafe</div><strong>${state.khat.maxStock}</strong></div>
