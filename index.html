@@ -175,7 +175,7 @@
     </div>
     <div>
       <h1>Restauranti Hamiltan &amp; Mana Jimaa</h1>
-      <div class="sub">1-Line Owner Summary • Fixed &amp; Tasaa Expenses • Item Breakdown • Center Alerts</div>
+      <div class="sub">1-Line Owner Summary • Fixed &amp; Tasaa Expenses • Separate Water Breakdowns • Center Alerts</div>
     </div>
   </div>
 </header>
@@ -248,7 +248,7 @@
 
       <!-- ITEM-BY-ITEM BREAKDOWN FOR MANA JIMAA -->
       <details open style="margin-top:12px;">
-        <summary>Bal'ina Mana Jimaa (Caatii, Max, Lawuza, Bishaan 1L/2L, Lallaafaa Plastic — Kophaa)</summary>
+        <summary>Bal'ina Mana Jimaa (Caatii, Max, Lawuza, Bishaan 1L, Bishaan 2L, Lallaafaa Plastic — Kophaa)</summary>
         <table>
           <thead>
             <tr>
@@ -261,6 +261,24 @@
             </tr>
           </thead>
           <tbody id="jimaaBreakdownBody"></tbody>
+        </table>
+      </details>
+
+      <!-- ITEM-BY-ITEM BREAKDOWN FOR HAMILTAN CASHIER -->
+      <details open style="margin-top:12px;">
+        <summary>Bal'ina Hamiltan Cashier (0.5L, 1L, 2L, Plastic, Bottle — Kophaa)</summary>
+        <table>
+          <thead>
+            <tr>
+              <th>Meeshaa</th>
+              <th>Gurgurame</th>
+              <th>Hafe</th>
+              <th>Bittaa (ETB)</th>
+              <th>Gurgurtaa (ETB)</th>
+              <th>Bu'aa (ETB)</th>
+            </tr>
+          </thead>
+          <tbody id="hamiltanBreakdownBody"></tbody>
         </table>
       </details>
 
@@ -470,8 +488,19 @@ function createDefaultBreakdown() {
     khat:    { sold: 0, buy: 0, sell: 0, profit: 0 },
     max:     { sold: 0, buy: 0, sell: 0, profit: 0 },
     lawuza:  { sold: 0, buy: 0, sell: 0, profit: 0 },
-    water:   { sold: 0, buy: 0, sell: 0, profit: 0 },
+    water1:  { sold: 0, buy: 0, sell: 0, profit: 0 },
+    water2:  { sold: 0, buy: 0, sell: 0, profit: 0 },
     plastic: { sold: 0, buy: 0, sell: 0, profit: 0 }
+  };
+}
+
+function createDefaultHamiltanBreakdown() {
+  return {
+    water05: { sold: 0, buy: 0, sell: 0, profit: 0 },
+    water1:  { sold: 0, buy: 0, sell: 0, profit: 0 },
+    water2:  { sold: 0, buy: 0, sell: 0, profit: 0 },
+    plastic: { sold: 0, buy: 0, sell: 0, profit: 0 },
+    bottle:  { sold: 0, buy: 0, sell: 0, profit: 0 }
   };
 }
 
@@ -491,6 +520,7 @@ function createDefaultState() {
       weeklyHistory: []
     },
     hamiltanSummary: { sold: 0, remaining: 0, buyTotal: 0, sellTotal: 0, profit: 0, note: "" },
+    hamiltanBreakdown: createDefaultHamiltanBreakdown(),
     bevStoreSummary: { outCount: 0, remaining: 0, buyTotal: 0, sellTotal: 0, profit: 0 },
     mainStoreSummary: { outCount: 0, remaining: 0, buyTotal: 0, sellTotal: 0, profit: 0 },
     beverages: DEFAULT_BEVERAGES.map(b => ({ ...b })),
@@ -504,10 +534,17 @@ function hydrateState(raw) {
   s.notifications = Array.isArray(raw?.notifications) ? raw.notifications.slice(0, 25) : [];
   s.fixedExpenses = Array.isArray(raw?.fixedExpenses) ? raw.fixedExpenses : [];
   s.tasaaExpenses = Array.isArray(raw?.tasaaExpenses) ? raw.tasaaExpenses : [];
+
   const defBd = createDefaultBreakdown();
   const rawBd = raw?.khat?.itemBreakdown || {};
   const mergedBd = {};
   Object.keys(defBd).forEach(k => { mergedBd[k] = { ...defBd[k], ...(rawBd[k] || {}) }; });
+
+  const defHb = createDefaultHamiltanBreakdown();
+  const rawHb = raw?.hamiltanBreakdown || {};
+  const mergedHb = {};
+  Object.keys(defHb).forEach(k => { mergedHb[k] = { ...defHb[k], ...(rawHb[k] || {}) }; });
+
   s.khat = {
     ...def.khat,
     ...(raw?.khat || {}),
@@ -515,6 +552,7 @@ function hydrateState(raw) {
     itemBreakdown: mergedBd
   };
   s.hamiltanSummary = { ...def.hamiltanSummary, ...(raw?.hamiltanSummary || {}) };
+  s.hamiltanBreakdown = mergedHb;
   s.bevStoreSummary = { ...def.bevStoreSummary, ...(raw?.bevStoreSummary || {}) };
   s.mainStoreSummary = { ...def.mainStoreSummary, ...(raw?.mainStoreSummary || {}) };
   const map = new Map((raw?.beverages || []).map(b => [b.id, b]));
@@ -523,9 +561,9 @@ function hydrateState(raw) {
   return s;
 }
 
-let state = hydrateState(JSON.parse(localStorage.getItem("hamiltan_sync_v15") || "null"));
+let state = hydrateState(JSON.parse(localStorage.getItem("hamiltan_sync_v17") || "null"));
 let isPollingPaused = false;
-let lastSeenNotifId = Number(localStorage.getItem("hamiltan_last_notif_id_v15") || "0");
+let lastSeenNotifId = Number(localStorage.getItem("hamiltan_last_notif_id_v17") || "0");
 
 function formatCratePieces(pieces) {
   const total = Math.max(0, Math.round(Number(pieces) || 0));
@@ -583,7 +621,7 @@ function addAlert(title, message) {
   state.notifications.unshift(entry);
   state.notifications = state.notifications.slice(0, 25);
   lastSeenNotifId = entry.id;
-  localStorage.setItem("hamiltan_last_notif_id_v15", String(lastSeenNotifId));
+  localStorage.setItem("hamiltan_last_notif_id_v17", String(lastSeenNotifId));
   showToast(title, message, "info");
 }
 
@@ -605,10 +643,10 @@ function checkIncomingOwnerAlerts() {
     try { new Notification(latest.title, { body: latest.message }); } catch {}
   }
   unread.forEach(n => { lastSeenNotifId = Math.max(lastSeenNotifId, n.id); });
-  localStorage.setItem("hamiltan_last_notif_id_v15", String(lastSeenNotifId));
+  localStorage.setItem("hamiltan_last_notif_id_v17", String(lastSeenNotifId));
 }
 
-function saveLocal() { localStorage.setItem("hamiltan_sync_v15", JSON.stringify(state)); }
+function saveLocal() { localStorage.setItem("hamiltan_sync_v17", JSON.stringify(state)); }
 function setSyncMsg(m) {
   ["syncStatus", "loginSyncStatus"].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = m; });
 }
@@ -664,7 +702,7 @@ function resetTestData() {
   fresh.currentRole = "owner";
   state = fresh;
   lastSeenNotifId = 0;
-  localStorage.setItem("hamiltan_last_notif_id_v15", "0");
+  localStorage.setItem("hamiltan_last_notif_id_v17", "0");
   saveLocal();
   render();
   pushToSheet();
@@ -762,15 +800,16 @@ function submitSellerEndOfDay() {
   state.khat.lawuzaStock -= lawuzaSold; state.khat.lawuzaSold += lawuzaSold;
   b1.jimaaQty -= w1Sold; b2.jimaaQty -= w2Sold; bs.jimaaQty -= softSold;
 
-  // Separate item calculations
   const khatBuy = +(khatSold * state.khat.buyPrice).toFixed(2);
   const khatSell = +(khatSold * state.khat.sellPrice).toFixed(2);
   const maxBuy = +(maxSold * state.khat.maxBuy).toFixed(2);
   const maxSell = +(maxSold * state.khat.maxSell).toFixed(2);
   const lawuzaBuy = +(lawuzaSold * state.khat.lawuzaBuy).toFixed(2);
   const lawuzaSell = +(lawuzaSold * state.khat.lawuzaSell).toFixed(2);
-  const waterBuy = +(w1Sold * b1.buyPrice + w2Sold * b2.buyPrice).toFixed(2);
-  const waterSell = +(w1Sold * b1.jimaaSell + w2Sold * b2.jimaaSell).toFixed(2);
+  const water1Buy = +(w1Sold * b1.buyPrice).toFixed(2);
+  const water1Sell = +(w1Sold * b1.jimaaSell).toFixed(2);
+  const water2Buy = +(w2Sold * b2.buyPrice).toFixed(2);
+  const water2Sell = +(w2Sold * b2.jimaaSell).toFixed(2);
   const plasticBuy = +(softSold * bs.buyPrice).toFixed(2);
   const plasticSell = +(softSold * bs.jimaaSell).toFixed(2);
 
@@ -778,11 +817,12 @@ function submitSellerEndOfDay() {
   bd.khat    = { sold: bd.khat.sold + khatSold, buy: +(bd.khat.buy + khatBuy).toFixed(2), sell: +(bd.khat.sell + khatSell).toFixed(2), profit: +(bd.khat.profit + (khatSell - khatBuy)).toFixed(2) };
   bd.max     = { sold: bd.max.sold + maxSold, buy: +(bd.max.buy + maxBuy).toFixed(2), sell: +(bd.max.sell + maxSell).toFixed(2), profit: +(bd.max.profit + (maxSell - maxBuy)).toFixed(2) };
   bd.lawuza  = { sold: bd.lawuza.sold + lawuzaSold, buy: +(bd.lawuza.buy + lawuzaBuy).toFixed(2), sell: +(bd.lawuza.sell + lawuzaSell).toFixed(2), profit: +(bd.lawuza.profit + (lawuzaSell - lawuzaBuy)).toFixed(2) };
-  bd.water   = { sold: bd.water.sold + w1Sold + w2Sold, buy: +(bd.water.buy + waterBuy).toFixed(2), sell: +(bd.water.sell + waterSell).toFixed(2), profit: +(bd.water.profit + (waterSell - waterBuy)).toFixed(2) };
+  bd.water1  = { sold: bd.water1.sold + w1Sold, buy: +(bd.water1.buy + water1Buy).toFixed(2), sell: +(bd.water1.sell + water1Sell).toFixed(2), profit: +(bd.water1.profit + (water1Sell - water1Buy)).toFixed(2) };
+  bd.water2  = { sold: bd.water2.sold + w2Sold, buy: +(bd.water2.buy + water2Buy).toFixed(2), sell: +(bd.water2.sell + water2Sell).toFixed(2), profit: +(bd.water2.profit + (water2Sell - water2Buy)).toFixed(2) };
   bd.plastic = { sold: bd.plastic.sold + softSold, buy: +(bd.plastic.buy + plasticBuy).toFixed(2), sell: +(bd.plastic.sell + plasticSell).toFixed(2), profit: +(bd.plastic.profit + (plasticSell - plasticBuy)).toFixed(2) };
 
-  const buyTotal = +(khatBuy + maxBuy + lawuzaBuy + waterBuy + plasticBuy).toFixed(2);
-  const sellTotal = +(khatSell + maxSell + lawuzaSell + waterSell + plasticSell).toFixed(2);
+  const buyTotal = +(khatBuy + maxBuy + lawuzaBuy + water1Buy + water2Buy + plasticBuy).toFixed(2);
+  const sellTotal = +(khatSell + maxSell + lawuzaSell + water1Sell + water2Sell + plasticSell).toFixed(2);
   const soldCount = khatSold + maxSold + lawuzaSold + w1Sold + w2Sold + softSold;
   const remCount = state.khat.remaining + state.khat.maxStock + state.khat.lawuzaStock + b1.jimaaQty + b2.jimaaQty + bs.jimaaQty;
   const profit = +(sellTotal - buyTotal).toFixed(2);
@@ -819,6 +859,31 @@ function submitHamiltanEndOfDay() {
     const b = state.beverages.find(x => x.id === id);
     if (qty > b.hamiltanQty) return alert(`${b.name} Hamiltan hafe caalaa galchite! Hafe: ${b.hamiltanQty}`);
   }
+
+  const b05 = state.beverages.find(x => x.id === "water_05");
+  const b1  = state.beverages.find(x => x.id === "water_1");
+  const b2  = state.beverages.find(x => x.id === "water_2");
+  const bSp = state.beverages.find(x => x.id === "soft_mixed");
+  const bBt = state.beverages.find(x => x.id === "soft_bottle");
+
+  const water05Buy = +(w05 * b05.buyPrice).toFixed(2);
+  const water05Sell = +(w05 * b05.hamiltanSell).toFixed(2);
+  const water1Buy = +(w1 * b1.buyPrice).toFixed(2);
+  const water1Sell = +(w1 * b1.hamiltanSell).toFixed(2);
+  const water2Buy = +(w2 * b2.buyPrice).toFixed(2);
+  const water2Sell = +(w2 * b2.hamiltanSell).toFixed(2);
+  const plasticBuy = +(sp * bSp.buyPrice).toFixed(2);
+  const plasticSell = +(sp * bSp.hamiltanSell).toFixed(2);
+  const bottleBuy = +(bTotalSold * bBt.buyPrice).toFixed(2);
+  const bottleSell = +(bTotalSold * bBt.hamiltanSell).toFixed(2);
+
+  const hb = state.hamiltanBreakdown;
+  hb.water05 = { sold: hb.water05.sold + w05, buy: +(hb.water05.buy + water05Buy).toFixed(2), sell: +(hb.water05.sell + water05Sell).toFixed(2), profit: +(hb.water05.profit + (water05Sell - water05Buy)).toFixed(2) };
+  hb.water1  = { sold: hb.water1.sold + w1, buy: +(hb.water1.buy + water1Buy).toFixed(2), sell: +(hb.water1.sell + water1Sell).toFixed(2), profit: +(hb.water1.profit + (water1Sell - water1Buy)).toFixed(2) };
+  hb.water2  = { sold: hb.water2.sold + w2, buy: +(hb.water2.buy + water2Buy).toFixed(2), sell: +(hb.water2.sell + water2Sell).toFixed(2), profit: +(hb.water2.profit + (water2Sell - water2Buy)).toFixed(2) };
+  hb.plastic = { sold: hb.plastic.sold + sp, buy: +(hb.plastic.buy + plasticBuy).toFixed(2), sell: +(hb.plastic.sell + plasticSell).toFixed(2), profit: +(hb.plastic.profit + (plasticSell - plasticBuy)).toFixed(2) };
+  hb.bottle  = { sold: hb.bottle.sold + bTotalSold, buy: +(hb.bottle.buy + bottleBuy).toFixed(2), sell: +(hb.bottle.sell + bottleSell).toFixed(2), profit: +(hb.bottle.profit + (bottleSell - bottleBuy)).toFixed(2) };
+
   let soldCount = 0, buyTotal = 0, sellTotal = 0;
   for (const [id, qty] of entries) {
     const b = state.beverages.find(x => x.id === id);
@@ -829,7 +894,14 @@ function submitHamiltanEndOfDay() {
   }
   const remCount = state.beverages.reduce((s, b) => s + b.hamiltanQty, 0);
   const profit = +(sellTotal - buyTotal).toFixed(2);
-  state.hamiltanSummary = { sold: soldCount, remaining: remCount, buyTotal: +buyTotal.toFixed(2), sellTotal: +sellTotal.toFixed(2), profit, note: new Date().toLocaleTimeString() };
+  state.hamiltanSummary = {
+    sold: state.hamiltanSummary.sold + soldCount,
+    remaining: remCount,
+    buyTotal: +(state.hamiltanSummary.buyTotal + buyTotal).toFixed(2),
+    sellTotal: +(state.hamiltanSummary.sellTotal + sellTotal).toFixed(2),
+    profit: +(state.hamiltanSummary.profit + profit).toFixed(2),
+    note: new Date().toLocaleTimeString()
+  };
   addAlert("Hamiltan Cashier — Gurgurtaa Guyyaa", `Bottle: ${bCrates} saax + ${bPieces} fir | Gurgurtaa: ${sellTotal.toFixed(2)} ETB | Bu'aa: ${profit} ETB`);
 
   ["hc_water_05","hc_water_1","hc_water_2","hc_soft_mixed","hc_bottle_crates","hc_bottle_pieces"].forEach(id => document.getElementById(id).value = "");
@@ -930,11 +1002,12 @@ function saveWeeklyHistory() {
   });
   state.khat.sold = 0;
   state.khat.itemBreakdown = createDefaultBreakdown();
+  state.hamiltanBreakdown = createDefaultHamiltanBreakdown();
   state.tasaaExpenses = [];
   state.khat.dailySummary = { sold: 0, remaining: state.khat.remaining, buyTotal: 0, sellTotal: 0, profit: 0, note: "Reset" };
   state.hamiltanSummary = { sold: 0, remaining: state.beverages.reduce((s, b) => s + b.hamiltanQty, 0), buyTotal: 0, sellTotal: 0, profit: 0, note: "Reset" };
   state.bevStoreSummary = { outCount: 0, remaining: state.beverages.reduce((s, b) => s + b.storeQty, 0), buyTotal: 0, sellTotal: 0, profit: 0 };
-  addAlert("Weekly History", "Galmeen torbanii olkaa'ameera (Basii Tasaa reset ta'eera).");
+  addAlert("Weekly History", "Galmeen torbanii olkaa'ameera (Breakdown fi Basii Tasaa reset ta'eera).");
   render(); pushToSheet();
 }
 
@@ -997,17 +1070,29 @@ function render() {
     <tr><td><strong>Grand Total (Bu'aa Qulqulluu)</strong></td><td>-</td><td>-</td><td><strong>${totalBuy}</strong></td><td><strong>${totalSell}</strong></td><td><strong>${netProfit} ETB</strong></td></tr>
   `;
 
+  const b05 = state.beverages.find(x => x.id === "water_05");
   const b1 = state.beverages.find(x => x.id === "water_1");
   const b2 = state.beverages.find(x => x.id === "water_2");
   const bsSoft = state.beverages.find(x => x.id === "soft_mixed");
+  const bsBottle = state.beverages.find(x => x.id === "soft_bottle");
   const bd = state.khat.itemBreakdown;
+  const hb = state.hamiltanBreakdown;
 
   document.getElementById("jimaaBreakdownBody").innerHTML = `
     <tr><td>Caatii</td><td>${bd.khat.sold}</td><td>${state.khat.remaining}</td><td>${bd.khat.buy}</td><td>${bd.khat.sell}</td><td><strong>${bd.khat.profit} ETB</strong></td></tr>
     <tr><td>Max</td><td>${bd.max.sold}</td><td>${state.khat.maxStock}</td><td>${bd.max.buy}</td><td>${bd.max.sell}</td><td><strong>${bd.max.profit} ETB</strong></td></tr>
     <tr><td>Lawuza</td><td>${bd.lawuza.sold}</td><td>${state.khat.lawuzaStock}</td><td>${bd.lawuza.buy}</td><td>${bd.lawuza.sell}</td><td><strong>${bd.lawuza.profit} ETB</strong></td></tr>
-    <tr><td>Bishaan (1L &amp; 2L)</td><td>${bd.water.sold}</td><td>${b1.jimaaQty} / ${b2.jimaaQty}</td><td>${bd.water.buy}</td><td>${bd.water.sell}</td><td><strong>${bd.water.profit} ETB</strong></td></tr>
+    <tr><td>Bishaan 1L</td><td>${bd.water1.sold}</td><td>${b1.jimaaQty}</td><td>${bd.water1.buy}</td><td>${bd.water1.sell}</td><td><strong>${bd.water1.profit} ETB</strong></td></tr>
+    <tr><td>Bishaan 2L</td><td>${bd.water2.sold}</td><td>${b2.jimaaQty}</td><td>${bd.water2.buy}</td><td>${bd.water2.sell}</td><td><strong>${bd.water2.profit} ETB</strong></td></tr>
     <tr><td>Lallaafaa Plastic (Haayilaand)</td><td>${bd.plastic.sold}</td><td>${bsSoft.jimaaQty}</td><td>${bd.plastic.buy}</td><td>${bd.plastic.sell}</td><td><strong>${bd.plastic.profit} ETB</strong></td></tr>
+  `;
+
+  document.getElementById("hamiltanBreakdownBody").innerHTML = `
+    <tr><td>Bishaan 0.5L</td><td>${hb.water05.sold}</td><td>${b05.hamiltanQty}</td><td>${hb.water05.buy}</td><td>${hb.water05.sell}</td><td><strong>${hb.water05.profit} ETB</strong></td></tr>
+    <tr><td>Bishaan 1L</td><td>${hb.water1.sold}</td><td>${b1.hamiltanQty}</td><td>${hb.water1.buy}</td><td>${hb.water1.sell}</td><td><strong>${hb.water1.profit} ETB</strong></td></tr>
+    <tr><td>Bishaan 2L</td><td>${hb.water2.sold}</td><td>${b2.hamiltanQty}</td><td>${hb.water2.buy}</td><td>${hb.water2.sell}</td><td><strong>${hb.water2.profit} ETB</strong></td></tr>
+    <tr><td>Lallaafaa Plastic (Haayilaand)</td><td>${hb.plastic.sold}</td><td>${bsSoft.hamiltanQty}</td><td>${hb.plastic.buy}</td><td>${hb.plastic.sell}</td><td><strong>${hb.plastic.profit} ETB</strong></td></tr>
+    <tr><td>Lallaafaa Xarmuusii (Bottle)</td><td>${formatCratePieces(hb.bottle.sold)}</td><td>${formatCratePieces(bsBottle.hamiltanQty)}</td><td>${hb.bottle.buy}</td><td>${hb.bottle.sell}</td><td><strong>${hb.bottle.profit} ETB</strong></td></tr>
   `;
 
   document.getElementById("fixedExpensesList").innerHTML = state.fixedExpenses.length
