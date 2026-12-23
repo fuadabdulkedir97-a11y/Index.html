@@ -20,19 +20,19 @@
     }
     header h1 { margin: 0; font-size: 21px; }
     header .sub { font-size: 12px; opacity: 0.9; margin-top: 3px; }
-    .container { max-width: 1180px; margin: 14px auto 32px; padding: 0 12px; }
+    .container { width: 100%; max-width: 100%; margin: 12px auto 32px; padding: 0 10px; }
     .card { background: var(--card); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; border: 1px solid #e2e8f0; box-shadow: 0 3px 12px rgba(15,23,42,.05); }
     .section-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap; }
-    .section-header h2 { margin: 0; font-size: 16px; color: var(--primary); }
+    .section-header h2 { margin: 0; font-size: 16.5px; color: var(--primary); }
     input, select { padding: 8px 10px; margin: 2px; border-radius: 8px; border: 1px solid var(--border); font-size: 13px; background: #f8fafc; }
     button { padding: 8px 13px; margin: 2px; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; font-size: 12.5px; background: linear-gradient(135deg, var(--primary-light), var(--primary)); color: #fff; }
     button.secondary { background: linear-gradient(135deg, #3182ce, var(--blue)); }
     button.warn { background: linear-gradient(135deg, #dd6b20, var(--warn)); }
     button.danger { background: linear-gradient(135deg, #e53e3e, var(--danger)); }
     button.sm { padding: 5px 9px; font-size: 11.5px; }
-    .table-wrap { overflow-x: auto; margin-top: 6px; }
+    .table-wrap { width: 100%; overflow-x: auto; margin-top: 6px; }
     table { width: 100%; border-collapse: collapse; font-size: 12px; background: #fff; }
-    th, td { border: 1px solid var(--border); padding: 7px 8px; text-align: center; white-space: nowrap; }
+    th, td { border: 1px solid var(--border); padding: 7px 7px; text-align: center; white-space: nowrap; }
     th { background: #1b4332; color: #fff; }
     tbody tr:nth-child(even) { background: #f8fafc; }
     tfoot td { background: #ecfdf5; font-weight: 700; color: #065f46; border-top: 2px solid var(--primary); }
@@ -42,7 +42,7 @@
     .row-flex { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 8px; margin-top: 8px; }
     #mainStoreCardGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-    @media (min-width: 768px) { #mainStoreCardGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    @media (min-width: 768px) { #mainStoreCardGrid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
     .mini-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 9px; padding: 8px 10px; }
     .mini-box .lbl { font-size: 11px; color: var(--muted); }
     .mini-box strong { font-size: 14px; color: var(--primary); }
@@ -51,12 +51,37 @@
     .expense-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 9px; border: 1px solid #e2e8f0; border-radius: 7px; background: #fff; margin-top: 5px; font-size: 12px; }
     .expense-box { margin-top: 10px; padding: 10px 12px; border-radius: 9px; background: #fff7ed; border: 1px solid #fed7aa; }
     .expense-box h3 { margin: 0 0 6px; font-size: 13.5px; color: var(--warn); }
+    .notif-item { padding: 7px 11px; border-radius: 8px; background: #f0fdf4; border-left: 4px solid var(--primary-light); margin-bottom: 5px; font-size: 12px; }
+
+    /* Center Modal Notification */
+    #toastBackdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); z-index: 9998; display: none; }
+    #toastBackdrop.active { display: block; }
+    #toastContainer {
+      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      z-index: 9999; display: flex; flex-direction: column; gap: 12px;
+      width: min(92vw, 390px); pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto; background: linear-gradient(135deg, #065f46, #1b4332);
+      color: #fff; padding: 18px 20px; border-radius: 16px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35); font-size: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.22); text-align: center;
+      animation: popIn 0.22s ease;
+    }
+    .toast.info { background: linear-gradient(135deg, #1e3a8a, #2b6cb0); }
+    .toast strong { display: block; font-size: 16px; margin-bottom: 6px; }
+    .toast .toast-actions { margin-top: 12px; display: flex; justify-content: center; }
+    .toast button { background: rgba(255, 255, 255, 0.22); color: #fff; padding: 6px 18px; font-size: 12.5px; }
+    @keyframes popIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
   </style>
 </head>
 <body>
+<div id="toastBackdrop" onclick="clearToasts()"></div>
+<div id="toastContainer"></div>
+
 <header>
   <h1>Restauranti Hamiltan &amp; Mana Jimaa</h1>
-  <div class="sub">Gabatee Guyyaa (Guyyaa 1 = Sarara 1) • Dozen Water (0.5L=12, 1L=6, 2L=6) • Numbers Only</div>
+  <div class="sub">Gabatee Guyyaa (Guyyaa 1 = Sarara 1) • Dozen Water (0.5L=12, 1L=6, 2L=6) • Full Screen Ledger</div>
 </header>
 
 <div class="container">
@@ -64,7 +89,14 @@
   <div id="loginCard" class="card" style="max-width:400px; margin:24px auto; text-align:center;">
     <h2 style="margin:0 0 10px; color:var(--primary);">PIN Galchuun Seeni</h2>
     <div class="row-flex" style="justify-content:center;">
-      <input type="password" id="pinInput" placeholder="PIN galchaa" autocomplete="off" />
+      <input
+        type="password"
+        id="pinInput"
+        inputmode="numeric"
+        pattern="[0-9]*"
+        placeholder="PIN (lakkoofsa qofa)"
+        autocomplete="off"
+      />
       <button onclick="login()">Seeni</button>
     </div>
     <div id="loginSyncStatus" class="sync-bar">Sync: Qophii eegaa jira...</div>
@@ -77,6 +109,7 @@
         <strong id="roleTitle" style="color:var(--primary);"></strong>
         <div class="row-flex">
           <button class="secondary" onclick="pullFromSheet(true)">Sync Now</button>
+          <button id="enableNotifBtn" class="secondary hidden" onclick="requestNotifPermission()">Enable Alerts</button>
           <button id="resetTestBtn" class="danger hidden" onclick="resetTestData()">Reset Test Data</button>
           <button class="danger" onclick="logout()">Ba'i</button>
         </div>
@@ -84,18 +117,28 @@
       <div id="syncStatus" class="sync-bar">Google Sheet waliin wal-simsiifamaa jira...</div>
     </div>
 
-    <!-- OWNER LEDGERS (3 CLEAN TABLES: 1 DAY = 1 ROW) -->
+    <!-- OWNER ALERTS FEED -->
+    <div id="ownerAlertsCard" class="card hidden">
+      <div class="section-header">
+        <h2>Ergaa / Notification (Owner)</h2>
+        <button class="sm secondary" onclick="clearOwnerAlerts()">Clear</button>
+      </div>
+      <div id="ownerAlertsList"><div class="note">Ergaan haaraan hin jiru.</div></div>
+    </div>
+
+    <!-- OWNER FULL-SCREEN LEDGERS -->
     <div id="ownerSummaryCard" class="card hidden">
       <div class="section-header">
-        <h2>1. Gabatee Mana Jimaa &amp; Cuunfaa (Guyyaa 1 = Sarara 1)</h2>
+        <h2>1. Gabatee Mana Jimaa &amp; Cuunfaa Guyyaa (Guyyaa 1 = Sarara 1)</h2>
         <strong id="todayEthLabel" style="color:var(--primary); font-size:13px;"></strong>
       </div>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Guyyaa</th><th>Caatii Gale</th><th>Caatii Hafe</th><th>Bittaa</th><th>Gurgurtaa</th>
-              <th>1L</th><th>2L</th><th>Max</th><th>Lawuza</th><th>Plastic</th>
+              <th>Guyyaa</th>
+              <th>Caatii Gale</th><th>Caatii Hafe</th><th>Bittaa</th><th>Gurgurtaa</th>
+              <th>1L (Gurg/Hafe)</th><th>2L (Gurg/Hafe)</th><th>Max (Gurg/Hafe)</th><th>Lawuza (Gurg/Hafe)</th><th>Plastic (Gurg/Hafe)</th>
               <th>Baasii Tasaa</th><th>Baasii Dhaabbataa</th><th>Ida'ama Baasii</th><th>Ida'ama Gurgurtaa</th><th>Bu'aa</th>
             </tr>
           </thead>
@@ -104,30 +147,37 @@
         </table>
       </div>
 
-      <div class="section-header" style="margin-top:16px;">
-        <h2>2. Gabatee Hamiltan Cashier (Lakkoofsa / Firee Qofa)</h2>
+      <div class="section-header" style="margin-top:18px;">
+        <h2>2. Gabatee Kuusaa Bishaanii &amp; Lallaafaa (Darzana / Saaxinii)</h2>
       </div>
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>Guyyaa</th><th>0.5L</th><th>1L</th><th>2L</th><th>Plastic</th><th>Bottle (Firee)</th><th>Ida'ama Firee</th></tr>
-          </thead>
-          <tbody id="hamiltanLedgerBody"></tbody>
-          <tfoot id="hamiltanLedgerFoot"></tfoot>
-        </table>
-      </div>
-
-      <div class="section-header" style="margin-top:16px;">
-        <h2>3. Gabatee Kuusaa Bishaanii &amp; Lallaafaa (Darzana / Saaxinii)</h2>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th>Guyyaa</th><th>0.5L Ba'e (Darz)</th><th>1L Ba'e (Darz)</th><th>2L Ba'e (Darz)</th><th>Plastic Ba'e (Saax)</th><th>Bottle Ba'e (Saax)</th></tr>
+            <tr>
+              <th>Guyyaa</th><th>Gara Eessaa</th>
+              <th>0.5L (Darz)</th><th>1L (Darz)</th><th>2L (Darz)</th><th>Plastic (Saax)</th><th>Bottle (Saax)</th>
+            </tr>
           </thead>
           <tbody id="bevLedgerBody"></tbody>
         </table>
       </div>
+
+      <!-- OWNER PIN CHANGE FEATURE -->
+      <details style="margin-top:14px;">
+        <summary>PIN Jijjiiruu (Owner)</summary>
+        <div class="row-flex" style="margin-top:8px;">
+          <select id="pinRoleSelect">
+            <option value="owner">owner</option>
+            <option value="seller">seller</option>
+            <option value="keeper">keeper</option>
+            <option value="beverage_keeper">beverage_keeper</option>
+            <option value="beverage_cashier">beverage_cashier</option>
+          </select>
+          <input type="text" id="newPinInput" inputmode="numeric" pattern="[0-9]*" placeholder="PIN haaraa (fkn: 5501)" />
+          <button onclick="changeRolePin()">PIN Olkaa'i</button>
+        </div>
+        <div id="pinMapPreview" class="note" style="margin-top:6px;"></div>
+      </details>
 
       <details>
         <summary>Baasii Dhaabbataa &amp; Gatii / Caatii Sirreessuu</summary>
@@ -189,7 +239,7 @@
       <div id="sellerLastSummary" class="sync-bar hidden"></div>
     </div>
 
-    <!-- HAMILTAN CASHIER (PIECES ONLY) -->
+    <!-- HAMILTAN CASHIER (INPUT ONLY, NO TABLE) -->
     <div id="hamiltanCashierSection" class="card hidden">
       <div class="section-header"><h2>Hamiltan Cashier (Firee Qofa)</h2></div>
       <div class="summary-grid" id="hamiltanOpeningGrid"></div>
@@ -206,7 +256,7 @@
       <div id="cashierLastSummary" class="sync-bar hidden"></div>
     </div>
 
-    <!-- BEVERAGE STOREKEEPER (DOZENS / CRATES) -->
+    <!-- BEVERAGE STOREKEEPER (INPUT ONLY, NO TABLE) -->
     <div id="bevStoreSection" class="card hidden">
       <div class="section-header"><h2>Kuusaa Bishaanii &amp; Lallaafaa (Darzana / Saaxinii)</h2></div>
       <div class="note">0.5L = 12 firee/darz • 1L = 6 firee/darz • 2L = 6 firee/darz • Plastic &amp; Bottle = 24 firee/saaxinii</div>
@@ -220,8 +270,8 @@
       <div id="bevKeeperDeductControls" class="hidden" style="margin-top:6px;">
         <div class="row-flex">
           <select id="bevDeductTarget">
-            <option value="Mana Jimaa">Mana Jimaa</option>
-            <option value="Hamiltan">Hamiltan</option>
+            <option value="Mana Jimaa">Gara Mana Jimaa</option>
+            <option value="Hamiltan">Gara Hamiltan</option>
           </select>
           <select id="bevDeductItemSelect"></select>
           <input type="number" id="bevDeductQty" placeholder="Ba'u (darz/saax)" step="0.01" />
@@ -260,7 +310,13 @@
 
 <script>
 const GOOGLE_SHEET_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzppKIUS8q7z3AAgItX5cHdL0UPkkSEILUaC7z5S-9tcGP8U9LtEhAmhNHh3ZkzALXz/exec";
-const PINS = { "4829": "owner", "7391": "seller", "6154": "keeper", "8520": "beverage_keeper", "9246": "beverage_cashier" };
+const DEFAULT_ROLE_PINS = {
+  owner: "4829",
+  seller: "7391",
+  keeper: "6154",
+  beverage_keeper: "8520",
+  beverage_cashier: "9246"
+};
 
 function getEthiopianDateString(date = new Date()) {
   try {
@@ -290,8 +346,10 @@ const DEFAULT_BEVERAGES = [
 
 function createDefaultState() {
   return {
-    currentRole: null, updatedAt: 0, fixedExpenses: [], tasaaExpenses: [],
-    dailyLedger: [], hamiltanLedger: [], bevLedger: [],
+    currentRole: null, updatedAt: 0,
+    rolePins: { ...DEFAULT_ROLE_PINS },
+    notifications: [], fixedExpenses: [], tasaaExpenses: [],
+    dailyLedger: [], bevLedger: [],
     khat: { remaining: 0, sold: 0, buyPrice: 0, sellPrice: 120, maxStock: 0, maxSold: 0, maxBuy: 0, maxSell: 0, lawuzaStock: 0, lawuzaSold: 0, lawuzaBuy: 0, lawuzaSell: 0 },
     beverages: DEFAULT_BEVERAGES.map(b => ({ ...b })),
     store: DEFAULT_ITEMS.map(([name, unit], i) => ({ id: i + 1, name, unit, qty: 0 }))
@@ -301,10 +359,11 @@ function createDefaultState() {
 function hydrateState(raw) {
   const def = createDefaultState();
   const s = { ...def, ...(raw || {}) };
+  s.rolePins = { ...DEFAULT_ROLE_PINS, ...(raw?.rolePins || {}) };
+  s.notifications = Array.isArray(raw?.notifications) ? raw.notifications.slice(0, 25) : [];
   s.fixedExpenses = Array.isArray(raw?.fixedExpenses) ? raw.fixedExpenses : [];
   s.tasaaExpenses = Array.isArray(raw?.tasaaExpenses) ? raw.tasaaExpenses : [];
   s.dailyLedger = Array.isArray(raw?.dailyLedger) ? raw.dailyLedger : [];
-  s.hamiltanLedger = Array.isArray(raw?.hamiltanLedger) ? raw.hamiltanLedger : [];
   s.bevLedger = Array.isArray(raw?.bevLedger) ? raw.bevLedger : [];
   s.khat = { ...def.khat, ...(raw?.khat || {}) };
   const map = new Map((raw?.beverages || []).map(b => [b.id, b]));
@@ -313,26 +372,91 @@ function hydrateState(raw) {
   return s;
 }
 
-let state = hydrateState(JSON.parse(localStorage.getItem("hamiltan_sync_v20") || "null"));
+let state = hydrateState(JSON.parse(localStorage.getItem("hamiltan_sync_v21") || "null"));
 let isPollingPaused = false;
+let lastSeenNotifId = Number(localStorage.getItem("hamiltan_last_notif_id_v21") || "0");
+
+function getRoleByPin(pin) {
+  const clean = String(pin || "").trim();
+  return Object.keys(state.rolePins).find(role => String(state.rolePins[role]) === clean) || null;
+}
 
 function getFixedTotal() { return +(state.fixedExpenses || []).reduce((s, e) => s + (Number(e.amount) || 0), 0).toFixed(2); }
 
-function getOrCreateRow(arr, ethDate, factory) {
-  let r = arr.find(x => x.ethDate === ethDate);
-  if (!r) { r = factory(ethDate); arr.unshift(r); }
+function getOrCreateRow(arr, keyFn, factory) {
+  let r = arr.find(keyFn);
+  if (!r) { r = factory(); arr.unshift(r); }
   return r;
 }
 
 function getTodayLedgerRow() {
   const ethDate = getEthiopianDateString();
-  return getOrCreateRow(state.dailyLedger, ethDate, d => ({
-    ethDate: d, khatIn: 0, khatRem: state.khat.remaining, buyPrice: state.khat.buyPrice, sellPrice: state.khat.sellPrice,
-    w1: 0, w2: 0, max: 0, lawuza: 0, plastic: 0, buyTotal: 0, sellTotal: 0, tasaaExp: 0, fixedExp: getFixedTotal()
+  const b1 = state.beverages.find(x => x.id === "water_1");
+  const b2 = state.beverages.find(x => x.id === "water_2");
+  const bs = state.beverages.find(x => x.id === "soft_mixed");
+  return getOrCreateRow(state.dailyLedger, x => x.ethDate === ethDate, () => ({
+    ethDate, khatIn: 0, khatRem: state.khat.remaining, buyPrice: state.khat.buyPrice, sellPrice: state.khat.sellPrice,
+    w1Sold: 0, w1Rem: b1?.jimaaQty || 0,
+    w2Sold: 0, w2Rem: b2?.jimaaQty || 0,
+    maxSold: 0, maxRem: state.khat.maxStock || 0,
+    lawSold: 0, lawRem: state.khat.lawuzaStock || 0,
+    plSold: 0, plRem: bs?.jimaaQty || 0,
+    buyTotal: 0, sellTotal: 0, tasaaExp: 0, fixedExp: getFixedTotal()
   }));
 }
 
-function saveLocal() { localStorage.setItem("hamiltan_sync_v20", JSON.stringify(state)); }
+function clearToasts() {
+  const box = document.getElementById("toastContainer");
+  if (box) box.innerHTML = "";
+  document.getElementById("toastBackdrop")?.classList.remove("active");
+}
+
+function showToast(title, message, type = "success") {
+  const box = document.getElementById("toastContainer");
+  if (!box) return;
+  box.innerHTML = "";
+  const el = document.createElement("div");
+  el.className = `toast ${type === "info" ? "info" : ""}`;
+  el.innerHTML = `<strong>${title}</strong><div>${message}</div><div class="toast-actions"><button onclick="clearToasts()">Tole / OK</button></div>`;
+  box.appendChild(el);
+  document.getElementById("toastBackdrop")?.classList.add("active");
+  setTimeout(() => { if (el.parentNode) el.remove(); clearToasts(); }, 6500);
+}
+
+function requestNotifPermission() {
+  if (!("Notification" in window)) return showToast("Notification", "Browser kun hin deeggaru.", "info");
+  Notification.requestPermission().then(p => showToast(p === "granted" ? "Milkaa'eera!" : "Hubachiisa", p === "granted" ? "Alerts banaameera." : "Hin eeyyamamne.", "info"));
+}
+
+function addAlert(title, message) {
+  const entry = { id: Date.now() + Math.floor(Math.random() * 100), title, message, time: new Date().toLocaleTimeString() };
+  state.notifications.unshift(entry);
+  state.notifications = state.notifications.slice(0, 25);
+  lastSeenNotifId = entry.id;
+  localStorage.setItem("hamiltan_last_notif_id_v21", String(lastSeenNotifId));
+  showToast(title, message, "info");
+}
+
+function checkIncomingOwnerAlerts() {
+  if (state.currentRole !== "owner" || !state.notifications.length) return;
+  const unread = state.notifications.filter(n => n.id > lastSeenNotifId).reverse();
+  if (!unread.length) return;
+  const latest = unread[unread.length - 1];
+  showToast(latest.title, `${latest.message} (${latest.time})`, "info");
+  if ("Notification" in window && Notification.permission === "granted") {
+    try { new Notification(latest.title, { body: latest.message }); } catch {}
+  }
+  unread.forEach(n => { lastSeenNotifId = Math.max(lastSeenNotifId, n.id); });
+  localStorage.setItem("hamiltan_last_notif_id_v21", String(lastSeenNotifId));
+}
+
+function clearOwnerAlerts() {
+  if (state.currentRole !== "owner") return;
+  state.notifications = [];
+  saveLocal(); render(); pushToSheet();
+}
+
+function saveLocal() { localStorage.setItem("hamiltan_sync_v21", JSON.stringify(state)); }
 function setSyncMsg(m) { ["syncStatus", "loginSyncStatus"].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = m; }); }
 
 async function pushToSheet() {
@@ -353,25 +477,38 @@ async function pullFromSheet(showAlert = false) {
     if (json?.ok && json.data && (json.data.updatedAt || 0) >= (state.updatedAt || 0)) {
       const role = state.currentRole;
       state = hydrateState({ ...json.data, currentRole: role });
-      saveLocal(); render();
+      saveLocal(); render(); checkIncomingOwnerAlerts();
       setSyncMsg("Haaromsi bu'eera (" + new Date().toLocaleTimeString() + ")");
-      if (showAlert) alert("Sync milkaa'eera.");
+      if (showAlert) showToast("Sync Milkaa'eera", "Daataan haaromfameera.");
     }
   } catch {}
 }
 
 function login() {
-  const role = PINS[document.getElementById("pinInput").value.trim()];
+  const role = getRoleByPin(document.getElementById("pinInput").value);
   if (!role) return alert("PIN sirrii miti!");
   state.currentRole = role; document.getElementById("pinInput").value = "";
-  saveLocal(); render(); pullFromSheet(false);
+  saveLocal(); render(); pullFromSheet(false); checkIncomingOwnerAlerts();
 }
 function logout() { state.currentRole = null; saveLocal(); render(); }
+
+function changeRolePin() {
+  if (state.currentRole !== "owner") return;
+  const role = document.getElementById("pinRoleSelect").value;
+  const newPin = document.getElementById("newPinInput").value.trim();
+  if (!/^\d{4,8}$/.test(newPin)) return alert("PIN lakkoofsa 4 hanga 8 ta'uu qaba!");
+  state.rolePins[role] = newPin;
+  document.getElementById("newPinInput").value = "";
+  addAlert("PIN Jijjiirame", `PIN ${role} haaromfameera.`);
+  render(); pushToSheet();
+}
 
 function resetTestData() {
   if (state.currentRole !== "owner" || !confirm("Reset gochuu ni mirkaneessitaa?")) return;
   const fresh = createDefaultState(); fresh.currentRole = "owner"; state = fresh;
+  lastSeenNotifId = 0; localStorage.setItem("hamiltan_last_notif_id_v21", "0");
   saveLocal(); render(); pushToSheet();
+  showToast("Reset Milkaa'eera", "Daataan hundi zeerootti deebi'eera.");
 }
 
 function addFixedExpense() {
@@ -382,6 +519,7 @@ function addFixedExpense() {
   state.fixedExpenses.unshift({ id: Date.now(), name, amount: +amount.toFixed(2) });
   getTodayLedgerRow().fixedExp = getFixedTotal();
   document.getElementById("fixedExpName").value = ""; document.getElementById("fixedExpAmount").value = "";
+  addAlert("Baasii Dhaabbataa", `${name}: ${amount.toFixed(2)} ETB`);
   render(); pushToSheet();
 }
 
@@ -401,6 +539,7 @@ function submitTasaaExpense() {
   row.tasaaExp = +(row.tasaaExp + amount).toFixed(2);
   state.tasaaExpenses.unshift({ id: Date.now(), ethDate: row.ethDate, reason, amount: +amount.toFixed(2) });
   document.getElementById("tasaaReason").value = ""; document.getElementById("tasaaAmount").value = "";
+  addAlert("Baasii Tasaa", `${reason}: -${amount.toFixed(2)} ETB`);
   render(); pushToSheet();
 }
 
@@ -416,6 +555,7 @@ function addKhatStock() {
   row.khatIn += qty; row.khatRem = state.khat.remaining;
   row.buyPrice = state.khat.buyPrice; row.sellPrice = state.khat.sellPrice;
   document.getElementById("khatAddQty").value = "";
+  addAlert("Caatii Gale", `+${qty} caatii (Hafe: ${state.khat.remaining})`);
   render(); pushToSheet();
 }
 
@@ -463,14 +603,19 @@ function submitSellerEndOfDay() {
 
   const row = getTodayLedgerRow();
   row.khatRem = state.khat.remaining;
-  row.w1 += w1Sold; row.w2 += w2Sold; row.max += maxSold; row.lawuza += lawuzaSold; row.plastic += softSold;
+  row.w1Sold += w1Sold; row.w1Rem = b1.jimaaQty;
+  row.w2Sold += w2Sold; row.w2Rem = b2.jimaaQty;
+  row.maxSold += maxSold; row.maxRem = state.khat.maxStock;
+  row.lawSold += lawuzaSold; row.lawRem = state.khat.lawuzaStock;
+  row.plSold += softSold; row.plRem = bs.jimaaQty;
   row.buyTotal = +(row.buyTotal + buyAdd).toFixed(2);
   row.sellTotal = +(row.sellTotal + sellAdd).toFixed(2);
   row.fixedExp = getFixedTotal();
 
   ["eod_khat","eod_max","eod_lawuza","eod_water_1","eod_water_2","eod_soft_mixed"].forEach(id => document.getElementById(id).value = "");
   const el = document.getElementById("sellerLastSummary");
-  el.classList.remove("hidden"); el.textContent = `Guyyaa ${row.ethDate}: +${sellAdd.toFixed(2)} ETB (Caatii hafe: ${state.khat.remaining})`;
+  el.classList.remove("hidden"); el.textContent = `Guyyaa ${row.ethDate}: +${sellAdd.toFixed(2)} ETB`;
+  addAlert("Mana Jimaa — Gurgurtaa", `${row.ethDate}: +${sellAdd.toFixed(2)} ETB`);
   render(); pushToSheet();
 }
 
@@ -487,18 +632,22 @@ function submitHamiltanEndOfDay() {
     const b = state.beverages.find(x => x.id === id);
     if (q > b.hamiltanQty) return alert(`${b.name} hafe caalaa galchite!`);
   }
+  let buyAdd = 0, sellAdd = 0;
   for (const [id, q] of pairs) {
     const b = state.beverages.find(x => x.id === id);
     b.hamiltanQty = +(b.hamiltanQty - q).toFixed(2);
+    buyAdd += q * b.buyPrice; sellAdd += q * b.hamiltanSell;
   }
 
-  const d = getEthiopianDateString();
-  const hr = getOrCreateRow(state.hamiltanLedger, d, ethDate => ({ ethDate, w05:0, w1:0, w2:0, plastic:0, bottle:0 }));
-  hr.w05 += w05; hr.w1 += w1; hr.w2 += w2; hr.plastic += sp; hr.bottle += bt;
+  const row = getTodayLedgerRow();
+  row.buyTotal = +(row.buyTotal + buyAdd).toFixed(2);
+  row.sellTotal = +(row.sellTotal + sellAdd).toFixed(2);
+  row.fixedExp = getFixedTotal();
 
   ["hc_water_05","hc_water_1","hc_water_2","hc_soft_mixed","hc_bottle_pieces"].forEach(id => document.getElementById(id).value = "");
   const el = document.getElementById("cashierLastSummary");
-  el.classList.remove("hidden"); el.textContent = `Guyyaa ${d}: firee ${w05+w1+w2+sp+bt} galmaa'eera.`;
+  el.classList.remove("hidden"); el.textContent = `Galmaa'eera: +${sellAdd.toFixed(2)} ETB`;
+  addAlert("Hamiltan Cashier", `Firee ${w05+w1+w2+sp+bt} (+${sellAdd.toFixed(2)} ETB)`);
   render(); pushToSheet();
 }
 
@@ -509,6 +658,7 @@ function bevKeeperRestock() {
   if (!b || qty <= 0) return;
   b.storeQty = +(b.storeQty + qty).toFixed(2);
   document.getElementById("bevAddQty").value = "";
+  addAlert("Kuusaa Bishaanii", `${b.name}: +${qty}`);
   render(); pushToSheet();
 }
 
@@ -526,14 +676,17 @@ function bevKeeperDeduct() {
   else b.jimaaQty = +(b.jimaaQty + pieces).toFixed(2);
 
   const d = getEthiopianDateString();
-  const br = getOrCreateRow(state.bevLedger, d, ethDate => ({ ethDate, w05:0, w1:0, w2:0, plastic:0, bottle:0 }));
-  if (b.id === "water_05") br.w05 += qty;
-  if (b.id === "water_1") br.w1 += qty;
-  if (b.id === "water_2") br.w2 += qty;
-  if (b.id === "soft_mixed") br.plastic += qty;
-  if (b.id === "soft_bottle") br.bottle += qty;
+  const br = getOrCreateRow(state.bevLedger, x => x.ethDate === d && x.target === target, () => ({
+    ethDate: d, target, w05:0, w1:0, w2:0, plastic:0, bottle:0
+  }));
+  if (b.id === "water_05") br.w05 = +(br.w05 + qty).toFixed(2);
+  if (b.id === "water_1") br.w1 = +(br.w1 + qty).toFixed(2);
+  if (b.id === "water_2") br.w2 = +(br.w2 + qty).toFixed(2);
+  if (b.id === "soft_mixed") br.plastic = +(br.plastic + qty).toFixed(2);
+  if (b.id === "soft_bottle") br.bottle = +(br.bottle + qty).toFixed(2);
 
   document.getElementById("bevDeductQty").value = "";
+  addAlert("Beverage Store", `${b.name} (${qty}) -> ${target}`);
   render(); pushToSheet();
 }
 
@@ -559,6 +712,7 @@ function keeperDeduct() {
     else if (ln.includes("max")) state.khat.maxStock += Math.round(qty);
   }
   document.getElementById("keeperDeductQty").value = "";
+  addAlert("Main Store", `${item.name} (-${qty}) -> ${venue}`);
   render(); pushToSheet();
 }
 
@@ -574,6 +728,8 @@ function render() {
   document.getElementById("todayEthLabel").textContent = `Har'a: ${ethToday}`;
   document.getElementById("sellerTodayEth").textContent = `Har'a: ${ethToday}`;
   document.getElementById("resetTestBtn").classList.toggle("hidden", !isOwner);
+  document.getElementById("enableNotifBtn").classList.toggle("hidden", !isOwner);
+  document.getElementById("ownerAlertsCard").classList.toggle("hidden", !isOwner);
   document.getElementById("ownerSummaryCard").classList.toggle("hidden", !isOwner);
   document.getElementById("khatSection").classList.toggle("hidden", !(isOwner || isSeller));
   document.getElementById("sellerCloseDayForm").classList.toggle("hidden", !isSeller);
@@ -586,29 +742,35 @@ function render() {
   document.getElementById("ownerStoreControls").classList.toggle("hidden", !isOwner);
   document.getElementById("keeperStoreControls").classList.toggle("hidden", !isMainKeeper);
 
-  // 1. Main Ledger
-  let tIn=0,tW1=0,tW2=0,tMax=0,tLaw=0,tPl=0,tTas=0,tFix=0,tExp=0,tSell=0,tNet=0;
+  // 1. Main Ledger (Sold / Remaining)
+  let tIn=0,tTas=0,tFix=0,tExp=0,tSell=0,tNet=0;
   document.getElementById("dailyLedgerBody").innerHTML = state.dailyLedger.length ? state.dailyLedger.map(r => {
     const exp = +(r.buyTotal + r.tasaaExp + r.fixedExp).toFixed(2);
     const net = +(r.sellTotal - exp).toFixed(2);
-    tIn+=r.khatIn; tW1+=r.w1; tW2+=r.w2; tMax+=r.max; tLaw+=r.lawuza; tPl+=r.plastic; tTas+=r.tasaaExp; tFix+=r.fixedExp; tExp+=exp; tSell+=r.sellTotal; tNet+=net;
-    return `<tr><td><strong>${r.ethDate}</strong></td><td>${r.khatIn}</td><td>${r.khatRem}</td><td>${r.buyPrice}</td><td>${r.sellPrice}</td><td>${r.w1}</td><td>${r.w2}</td><td>${r.max}</td><td>${r.lawuza}</td><td>${r.plastic}</td><td>${r.tasaaExp}</td><td>${r.fixedExp}</td><td>${exp}</td><td>${r.sellTotal}</td><td><strong>${net}</strong></td></tr>`;
+    tIn+=r.khatIn; tTas+=r.tasaaExp; tFix+=r.fixedExp; tExp+=exp; tSell+=r.sellTotal; tNet+=net;
+    return `<tr>
+      <td><strong>${r.ethDate}</strong></td>
+      <td>${r.khatIn}</td><td>${r.khatRem}</td><td>${r.buyPrice}</td><td>${r.sellPrice}</td>
+      <td>${r.w1Sold} / <strong>${r.w1Rem}</strong></td>
+      <td>${r.w2Sold} / <strong>${r.w2Rem}</strong></td>
+      <td>${r.maxSold} / <strong>${r.maxRem}</strong></td>
+      <td>${r.lawSold} / <strong>${r.lawRem}</strong></td>
+      <td>${r.plSold} / <strong>${r.plRem}</strong></td>
+      <td>${r.tasaaExp}</td><td>${r.fixedExp}</td><td>${exp}</td><td>${r.sellTotal}</td><td><strong>${net}</strong></td>
+    </tr>`;
   }).join("") : `<tr><td colspan="15" class="note">Galmeen hin jiru.</td></tr>`;
-  document.getElementById("dailyLedgerFoot").innerHTML = state.dailyLedger.length ? `<tr><td>Ida'ama</td><td>${tIn}</td><td>${state.khat.remaining}</td><td>-</td><td>-</td><td>${tW1}</td><td>${tW2}</td><td>${tMax}</td><td>${tLaw}</td><td>${tPl}</td><td>${tTas.toFixed(2)}</td><td>${tFix.toFixed(2)}</td><td>${tExp.toFixed(2)}</td><td>${tSell.toFixed(2)}</td><td>${tNet.toFixed(2)}</td></tr>` : "";
+  document.getElementById("dailyLedgerFoot").innerHTML = state.dailyLedger.length ? `<tr><td>Ida'ama</td><td>${tIn}</td><td>${state.khat.remaining}</td><td>-</td><td>-</td><td colspan="5">-</td><td>${tTas.toFixed(2)}</td><td>${tFix.toFixed(2)}</td><td>${tExp.toFixed(2)}</td><td>${tSell.toFixed(2)}</td><td>${tNet.toFixed(2)}</td></tr>` : "";
 
-  // 2. Hamiltan Ledger
-  let h05=0,h1=0,h2=0,hp=0,hb=0;
-  document.getElementById("hamiltanLedgerBody").innerHTML = state.hamiltanLedger.length ? state.hamiltanLedger.map(r => {
-    const sum = r.w05+r.w1+r.w2+r.plastic+r.bottle;
-    h05+=r.w05; h1+=r.w1; h2+=r.w2; hp+=r.plastic; hb+=r.bottle;
-    return `<tr><td><strong>${r.ethDate}</strong></td><td>${r.w05}</td><td>${r.w1}</td><td>${r.w2}</td><td>${r.plastic}</td><td>${r.bottle}</td><td><strong>${sum}</strong></td></tr>`;
-  }).join("") : `<tr><td colspan="7" class="note">Galmeen hin jiru.</td></tr>`;
-  document.getElementById("hamiltanLedgerFoot").innerHTML = state.hamiltanLedger.length ? `<tr><td>Ida'ama</td><td>${h05}</td><td>${h1}</td><td>${h2}</td><td>${hp}</td><td>${hb}</td><td>${h05+h1+h2+hp+hb}</td></tr>` : "";
-
-  // 3. Beverage Store Ledger
+  // 2. Beverage Store Ledger with Destination (Gara Mana Jimaa / Gara Hamiltan)
   document.getElementById("bevLedgerBody").innerHTML = state.bevLedger.length ? state.bevLedger.map(r =>
-    `<tr><td><strong>${r.ethDate}</strong></td><td>${r.w05}</td><td>${r.w1}</td><td>${r.w2}</td><td>${r.plastic}</td><td>${r.bottle}</td></tr>`
-  ).join("") : `<tr><td colspan="6" class="note">Galmeen hin jiru.</td></tr>`;
+    `<tr><td><strong>${r.ethDate}</strong></td><td><strong>Gara ${r.target}</strong></td><td>${r.w05}</td><td>${r.w1}</td><td>${r.w2}</td><td>${r.plastic}</td><td>${r.bottle}</td></tr>`
+  ).join("") : `<tr><td colspan="7" class="note">Galmeen hin jiru.</td></tr>`;
+
+  document.getElementById("pinMapPreview").textContent = Object.entries(state.rolePins).map(([k,v]) => `${k}: ${v}`).join(" | ");
+
+  document.getElementById("ownerAlertsList").innerHTML = state.notifications.length
+    ? state.notifications.slice(0, 6).map(n => `<div class="notif-item"><strong>${n.title}</strong> — ${n.message} <span class="note">(${n.time})</span></div>`).join("")
+    : `<div class="note">Ergaan haaraan hin jiru.</div>`;
 
   document.getElementById("fixedExpensesList").innerHTML = state.fixedExpenses.map(e => `<div class="expense-row"><span>${e.name} — <strong>${e.amount} ETB</strong></span><button class="sm danger" onclick="removeFixedExpense(${e.id})">Haqi</button></div>`).join("");
   document.getElementById("sellerTasaaList").innerHTML = state.tasaaExpenses.filter(e=>e.ethDate===ethToday).map(e => `<div class="expense-row"><span>${e.reason} — <strong>${e.amount} ETB</strong></span></div>`).join("");
